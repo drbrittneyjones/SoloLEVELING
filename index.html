@@ -21,17 +21,19 @@
       var(--bg);
     color:var(--text);
     font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
-    padding:14px 12px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    font-size:17px;
+    padding:14px 10px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
-  .wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  .wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
   .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
   .panel{
     background:linear-gradient(180deg,var(--panel2),var(--panel));
     border:1px solid var(--line);
     box-shadow:0 0 0 1px rgba(45,212,238,.06), 0 0 24px rgba(45,212,238,.07), inset 0 0 40px rgba(45,212,238,.03);
     clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
-    padding:18px 16px;
+    padding:22px 20px;
   }
+  @media(max-width:560px){.panel{padding:20px 15px}body{padding-left:8px;padding-right:8px}}
   .sysbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
     font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.18em;color:var(--cyan-dim);
     border:1px solid var(--line);padding:9px 12px;background:rgba(10,20,27,.8)}
@@ -88,7 +90,7 @@
   .quest{border:1px solid var(--line);background:rgba(5,10,14,.7);padding:14px;margin-bottom:10px;
     clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
   .quest.done{opacity:.62;border-color:#14532d}
-  .quest .qtitle{font-size:17px;font-weight:700;line-height:1.35;margin:8px 0 4px}
+  .quest .qtitle{font-size:18.5px;font-weight:700;line-height:1.35;margin:8px 0 4px}
   .quest.done .qtitle{text-decoration:line-through;text-decoration-color:var(--green)}
   .qmeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .reward{font-family:ui-monospace,Menlo,monospace;color:var(--gold);font-size:13px}
@@ -111,7 +113,7 @@
   .timer-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
   .timer-btns .btn{min-height:54px;font-size:15px}
   .durations{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 4px}
-  .companion-img{width:100%;display:block;border:1px solid var(--line)}
+  .companion-img{width:100%;max-width:620px;margin-left:auto;margin-right:auto;display:block;border:1px solid var(--line)}
   .hearts{font-size:26px;letter-spacing:6px;line-height:1}
   .hearts .on{color:var(--red);text-shadow:0 0 12px rgba(255,93,115,.8)}
   .hearts .off{color:#3a2329}
@@ -146,6 +148,45 @@
   .empty{color:var(--muted);padding:16px;border:1px dashed var(--line);text-align:center}
   .footer{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.16em;color:#55707a;
     text-align:center;text-transform:uppercase;padding:4px 0 8px}
+  /* Level progress ring */
+  .level-ring{position:relative;width:clamp(132px,36vw,172px);aspect-ratio:1;margin-left:auto}
+  .level-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .level-ring .track{fill:rgba(5,10,14,.72);stroke:#12303a;stroke-width:7}
+  .level-ring .prog{fill:none;stroke:var(--cyan);stroke-width:7;stroke-linecap:round;
+    filter:drop-shadow(0 0 9px rgba(89,230,245,.95));transition:stroke-dashoffset .7s ease}
+  .level-ring .ticks{fill:none;stroke:rgba(89,230,245,.32);stroke-width:12;stroke-dasharray:2 16.7}
+  .level-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .level-ring-text{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--cyan-dim);margin-top:6px;text-align:center}
+  @media(max-width:420px){.profile-grid{gap:10px}h1{font-size:38px}}
+  /* Progress graphs */
+  .chart-card{border:1px solid var(--line);background:rgba(5,10,14,.68);padding:16px 14px 12px;margin-top:14px}
+  .chart-card h3{margin:0;font-size:18px;text-transform:uppercase;letter-spacing:.1em;color:var(--text)}
+  .chart-card .chart-sub{color:var(--muted);font-size:13.5px;margin-top:3px;line-height:1.45}
+  .chart-svg{width:100%;height:auto;display:block;margin-top:8px}
+  .chart-svg text{font-family:ui-monospace,Menlo,Consolas,monospace;fill:var(--muted)}
+  .chart-svg .axis{stroke:#1d4a55;stroke-width:1}
+  .chart-svg .grid{stroke:rgba(45,212,238,.14);stroke-width:1;stroke-dasharray:3 4}
+  .chart-svg .val{fill:var(--text);font-weight:700}
+  .chart-svg .today-label{fill:var(--cyan);font-weight:700}
+  .chart-bar{cursor:pointer;transform-box:fill-box;transform-origin:50% 100%}
+  .chart-bar.animate{animation:barGrow .65s ease both}
+  .chart-bar:focus{outline:none}
+  .chart-bar:focus .bar-rect,.chart-bar.selected .bar-rect{stroke:#fff;stroke-width:1.6}
+  @keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @media (prefers-reduced-motion:reduce){.chart-bar{animation:none}.level-ring .prog{transition:none}}
+  .chart-readout{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;min-height:44px;
+    font-family:ui-monospace,Menlo,monospace;font-size:13.5px;line-height:1.55;color:var(--cyan)}
+  .chart-readout b{color:#fff}
+  .range-toggle{display:flex;gap:6px;flex-wrap:wrap}
+  .range-toggle .chip{min-height:40px;padding:8px 12px}
+  .donut-wrap{max-width:270px;margin:4px auto 0}
+  .donut-arc{transition:stroke-width .2s ease;cursor:pointer}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .legend button{background:#050a0e;border:1px solid var(--line);color:var(--muted);padding:10px 8px;min-height:48px;
+    font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+  .legend button[aria-pressed="true"]{border-color:var(--cyan);color:#fff;background:rgba(45,212,238,.12)}
+  .swatch{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px}
+  .charts-grid{align-items:start}
 </style>
 </head>
 <body>
@@ -168,8 +209,18 @@
         Boss fight cleared: Georgia license renewal submitted December 12.</div>
       </div>
       <div class="level-box">
-        <div class="level-label">LEVEL</div>
-        <div class="level-num" id="levelNum">2</div>
+        <div class="level-ring" role="img" aria-label="Level progress ring" id="levelRingWrap">
+          <svg viewBox="0 0 140 140" aria-hidden="true">
+            <circle class="ticks" cx="70" cy="70" r="64"></circle>
+            <circle class="track" cx="70" cy="70" r="58"></circle>
+            <circle class="prog" id="levelRingProg" cx="70" cy="70" r="58"></circle>
+          </svg>
+          <div class="level-ring-center">
+            <div class="level-label">LEVEL</div>
+            <div class="level-num" id="levelNum">2</div>
+          </div>
+        </div>
+        <div class="level-ring-text" id="levelRingText">80% through this level</div>
       </div>
     </div>
 
@@ -234,6 +285,61 @@
         <input type="range" id="focusRange" min="0" max="100" value="60">
       </div>
       <div class="sub">Slide to where you actually are today. Rest restores HP, and breaks between sessions count.</div>
+    </div>
+  </section>
+
+  <!-- PROGRESS GRAPHS -->
+  <section class="panel" aria-label="Progress graphs">
+    <div class="kicker">// System Analytics</div>
+    <h2>Progress Graphs</h2>
+    <div class="sub">Live from your System state. Tap any bar or segment to inspect it. Completing a quest or finishing a focus session redraws every graph on the spot.</div>
+
+    <div class="chart-card">
+      <div class="rowline">
+        <div>
+          <h3>XP Earned Per Day</h3>
+          <div class="chart-sub">Quest and focus XP banked each day. Today starts with your existing progress.</div>
+        </div>
+        <div class="range-toggle" role="group" aria-label="XP chart range">
+          <button type="button" class="chip" data-xp-range="7" aria-pressed="false">7 days</button>
+          <button type="button" class="chip" data-xp-range="14" aria-pressed="true">14 days</button>
+        </div>
+      </div>
+      <div class="rowline" style="margin-top:8px">
+        <span class="tag" id="xpRangeTotal">— XP in range</span>
+        <span class="mono" style="color:var(--muted);font-size:12px">TAP A DAY</span>
+      </div>
+      <div id="xpChart"></div>
+      <div class="chart-readout" id="xpReadout" aria-live="polite"></div>
+    </div>
+
+    <div class="grid2 charts-grid">
+      <div class="chart-card">
+        <h3>Quest Completion</h3>
+        <div class="chart-sub">Cleared vs still active on the board right now.</div>
+        <div class="donut-wrap" id="donutChart"></div>
+        <div class="legend" id="donutLegend"></div>
+        <div class="chart-readout" id="donutReadout" aria-live="polite"></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Body vs Practice</h3>
+        <div class="chart-sub">Total stat XP behind each level. Every quest clear grows its stat.</div>
+        <div id="statChart"></div>
+        <div class="chart-readout" id="statReadout" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="rowline">
+        <div>
+          <h3>Focus Minutes Per Day</h3>
+          <div class="chart-sub">Finished focus sessions, last 7 days. Aborted sessions bank nothing.</div>
+        </div>
+        <span class="tag gold" id="focusWeekTotal">0 min this week</span>
+      </div>
+      <div id="focusChart"></div>
+      <div class="chart-readout" id="focusReadout" aria-live="polite"></div>
     </div>
   </section>
 
@@ -427,15 +533,19 @@ var MARKET = [
   {id:"mk4",name:"A full evening off",cost:100},
   {id:"mk5",name:"Weekend getaway with Christopher",cost:500}
 ];
-function seedState(){return {
+function seedState(){
+  var history={};
+  history[todayKey()]={xp:180,focus:0,body:0,practice:0};
+  return {
   lifetimeXp:180, coins:180, cleared:2,
   bodyXp:0, practiceXp:0,
   hp:80, mood:70, focus:60,
   bond:50, activeDates:[todayKey()],
-  quests:seedQuests(), claims:[], log:[],
+  quests:seedQuests(), claims:[], log:[], history:history,
   lastDaily:todayKey(), lastWeek:weekKey(),
   timer:{minutes:25, remaining:25*60, running:false, endAt:null, started:false}
-};}
+  };
+}
 function todayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function weekKey(d){d=d||new Date();var t=new Date(d.getFullYear(),d.getMonth(),d.getDate());
   var day=(t.getDay()+6)%7; t.setDate(t.getDate()-day); return todayKey(t);}
@@ -451,6 +561,33 @@ function save(){
   try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
 }
 var state=load();
+
+/* Graph history: older saved states have none, so seed today with the
+   progress already banked rather than starting the charts from zero. */
+if(!state.history||typeof state.history!=="object"){
+  state.history={};
+  state.history[todayKey()]={xp:state.lifetimeXp||0,focus:0,
+    body:state.bodyXp||0,practice:state.practiceXp||0};
+  save();
+}
+function historyEntry(key){
+  if(!state.history[key]) state.history[key]={xp:0,focus:0,body:0,practice:0};
+  return state.history[key];
+}
+function recordXp(amount,stat,key){
+  var e=historyEntry(key||todayKey());
+  e.xp=Math.max(0,(e.xp||0)+amount);
+  if(stat==="Body") e.body=Math.max(0,(e.body||0)+amount);
+  if(stat==="Practice") e.practice=Math.max(0,(e.practice||0)+amount);
+  /* Keep roughly a season of daily history. */
+  var cutoff=new Date(); cutoff.setDate(cutoff.getDate()-90);
+  var cutoffKey=todayKey(cutoff);
+  Object.keys(state.history).forEach(function(k){if(k<cutoffKey) delete state.history[k];});
+}
+function recordFocus(minutes){
+  var e=historyEntry(todayKey());
+  e.focus=(e.focus||0)+minutes;
+}
 
 /* Daily / weekly refresh: missed quests simply return, no penalty. */
 (function refreshCycles(){
@@ -494,6 +631,7 @@ function bankXp(amount,stat){
   state.lifetimeXp+=amount; state.coins+=amount;
   if(stat==="Body") state.bodyXp+=amount;
   if(stat==="Practice") state.practiceXp+=amount;
+  recordXp(amount,stat,todayKey());
   var after=level();
   return after>before?after:0;
 }
@@ -570,8 +708,15 @@ function renderQuests(){
     });
   });
 }
+var LEVEL_CIRC=2*Math.PI*58;
 function renderStatus(){
   $("levelNum").textContent=level();
+  var ring=$("levelRingProg");
+  ring.style.strokeDasharray=LEVEL_CIRC;
+  ring.style.strokeDashoffset=LEVEL_CIRC*(1-xpInLevel()/100);
+  $("levelRingText").textContent=xpInLevel()+"% through Level "+level();
+  $("levelRingWrap").setAttribute("aria-label",
+    "Level "+level()+", "+xpInLevel()+" of 100 XP toward Level "+(level()+1));
   $("xpText").textContent=xpInLevel()+" / 100 XP";
   $("xpBar").style.width=xpInLevel()+"%";
   $("xpBarWrap").setAttribute("aria-valuenow",xpInLevel());
@@ -619,7 +764,160 @@ function renderLog(){
     state.log.map(function(l){return "<b>"+esc(l.date)+"</b> · "+esc(l.msg);}).join("<br>"):
     "No activity logged yet this cycle.";
 }
-function renderAll(){renderStatus();renderFilters();renderQuests();renderMarket();renderLog();renderTimer();}
+/* ---------- Progress graphs ---------- */
+var xpRange=14, xpSel=null, focusSel=null, statSel="Body", donutSel="cleared";
+var graphsAnimated=false;
+var DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function parseKey(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function fmtDay(k){var d=parseKey(k);return DOW[d.getDay()]+", "+MON[d.getMonth()]+" "+d.getDate();}
+function lastDays(n){
+  var out=[],d=new Date();
+  for(var i=n-1;i>=0;i--){var t=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i);out.push(todayKey(t));}
+  return out;
+}
+function daySeries(n,field){
+  return lastDays(n).map(function(k){
+    return {key:k,value:(state.history[k]&&state.history[k][field])||0};
+  });
+}
+function niceMax(v,fallback){
+  if(v<=0) return fallback;
+  var pow=Math.pow(10,Math.floor(Math.log(v)/Math.LN10));
+  var steps=[1,1.5,2,2.5,3,4,5,6,8,10];
+  for(var i=0;i<steps.length;i++){if(steps[i]*pow>=v) return steps[i]*pow;}
+  return 10*pow;
+}
+function tickLabel(v){return (Math.round(v*10)/10).toString();}
+function barChart(data,opts){
+  var W=360,H=214,left=38,right=8,top=22,bottom=30;
+  var plotW=W-left-right,plotH=H-top-bottom,base=top+plotH;
+  var maxVal=0; data.forEach(function(d){if(d.value>maxVal)maxVal=d.value;});
+  var yMax=niceMax(maxVal,opts.fallback);
+  var slot=plotW/data.length, barW=Math.min(46,slot*0.62);
+  var svg='<svg class="chart-svg" viewBox="0 0 '+W+' '+H+'" aria-label="'+esc(opts.aria)+'">';
+  [0,yMax/2,yMax].forEach(function(t){
+    var y=base-(t/yMax)*plotH;
+    svg+='<line class="'+(t===0?"axis":"grid")+'" x1="'+left+'" y1="'+y+'" x2="'+(W-right)+'" y2="'+y+'"></line>'+
+      '<text x="'+(left-5)+'" y="'+(y+4)+'" font-size="10.5" text-anchor="end">'+tickLabel(t)+'</text>';
+  });
+  data.forEach(function(d,i){
+    var h=(d.value/yMax)*plotH, drawH=Math.max(h,2);
+    var x=left+slot*i+(slot-barW)/2, y=base-drawH;
+    var color=opts.colors?opts.colors[i]:opts.color;
+    var label=opts.label?opts.label(d):(data.length>7?String(parseKey(d.key).getDate()):
+      DOW[parseKey(d.key).getDay()]+" "+parseKey(d.key).getDate());
+    var isToday=d.key===todayKey();
+    svg+='<g class="chart-bar'+(graphsAnimated?"":" animate")+(d.key===opts.selected?" selected":"")+'" data-chart-key="'+esc(d.key)+
+      '" tabindex="0" role="button" aria-label="'+esc(opts.describe(d))+'">'+
+      '<title>'+esc(opts.describe(d))+'</title>'+
+      '<rect x="'+(left+slot*i)+'" y="'+top+'" width="'+slot+'" height="'+plotH+'" fill="transparent"></rect>'+
+      '<rect class="bar-rect" x="'+x+'" y="'+y+'" width="'+barW+'" height="'+drawH+'" fill="'+
+        (d.value>0?color:"#1d4a55")+'" opacity="'+(d.key===opts.selected||isToday?"1":"0.82")+'"></rect>'+
+      '<text class="val" x="'+(x+barW/2)+'" y="'+(y-6)+'" font-size="10.5" text-anchor="middle">'+d.value+'</text>'+
+      '<text class="'+(isToday?"today-label":"")+'" x="'+(left+slot*i+slot/2)+'" y="'+(base+19)+
+        '" font-size="10.5" text-anchor="middle">'+esc(label)+'</text></g>';
+  });
+  return svg+"</svg>";
+}
+function bindChartKeys(containerId,handler){
+  Array.prototype.forEach.call($(containerId).querySelectorAll("[data-chart-key]"),function(el){
+    el.addEventListener("click",function(){handler(el.getAttribute("data-chart-key"));});
+    el.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();handler(el.getAttribute("data-chart-key"));}
+    });
+  });
+}
+function renderGraphs(){
+  /* XP per day */
+  var xpData=daySeries(xpRange,"xp");
+  var xpTotal=xpData.reduce(function(s,d){return s+d.value;},0);
+  if(!xpData.some(function(d){return d.key===xpSel;})) xpSel=todayKey();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-xp-range]"),function(b){
+    b.setAttribute("aria-pressed",String(+b.getAttribute("data-xp-range")===xpRange));
+  });
+  $("xpRangeTotal").textContent=xpTotal+" XP · last "+xpRange+" days";
+  $("xpChart").innerHTML=barChart(xpData,{color:"#59e6f5",fallback:100,selected:xpSel,
+    aria:"Bar chart of XP earned per day over the last "+xpRange+" days, "+xpTotal+" XP total",
+    describe:function(d){return fmtDay(d.key)+": "+d.value+" XP";}});
+  var xpPick=xpData.filter(function(d){return d.key===xpSel;})[0];
+  $("xpReadout").innerHTML="<b>"+fmtDay(xpPick.key)+(xpPick.key===todayKey()?" (today)":"")+"</b> · "+
+    xpPick.value+" XP banked"+
+    (xpTotal>0?" · "+Math.round(xpPick.value/xpTotal*100)+"% of the last "+xpRange+" days":"");
+  bindChartKeys("xpChart",function(k){xpSel=k;renderGraphs();});
+
+  /* Quest completion donut */
+  var clearedCount=state.quests.filter(function(x){return x.done;}).length;
+  var activeCount=state.quests.length-clearedCount;
+  var totalQuests=state.quests.length;
+  var pct=totalQuests?Math.round(clearedCount/totalQuests*100):0;
+  var R=70,C=2*Math.PI*R,clearedLen=totalQuests?(clearedCount/totalQuests)*C:0;
+  $("donutChart").innerHTML=
+    '<svg class="chart-svg" viewBox="0 0 200 200" aria-label="Donut chart: '+clearedCount+' of '+
+      totalQuests+' quests cleared, '+activeCount+' active">'+
+    '<circle class="donut-arc" data-donut="active" cx="100" cy="100" r="'+R+'" fill="none" stroke="#24424d" '+
+      'stroke-width="'+(donutSel==="active"?32:26)+'"><title>'+activeCount+' active quests</title></circle>'+
+    '<circle class="donut-arc" data-donut="cleared" cx="100" cy="100" r="'+R+'" fill="none" stroke="#39e88c" '+
+      'stroke-width="'+(donutSel==="cleared"?32:26)+'" stroke-dasharray="'+clearedLen+" "+C+
+      '" transform="rotate(-90 100 100)"><title>'+clearedCount+' cleared quests</title></circle>'+
+    '<text class="val" x="100" y="98" font-size="36" font-weight="800" text-anchor="middle">'+pct+'%</text>'+
+    '<text x="100" y="120" font-size="11" letter-spacing="2" text-anchor="middle">CLEARED</text>'+
+    '<text x="100" y="139" font-size="12" text-anchor="middle">'+clearedCount+" of "+totalQuests+'</text></svg>';
+  $("donutLegend").innerHTML=
+    '<button type="button" data-donut-btn="cleared" aria-pressed="'+(donutSel==="cleared")+'">'+
+      '<span class="swatch" style="background:#39e88c"></span>Cleared · '+clearedCount+'</button>'+
+    '<button type="button" data-donut-btn="active" aria-pressed="'+(donutSel==="active")+'">'+
+      '<span class="swatch" style="background:#24424d"></span>Active · '+activeCount+'</button>';
+  $("donutReadout").innerHTML=donutSel==="cleared"?
+    "<b>"+clearedCount+" cleared</b> · "+pct+"% of the board. Banked for good, never deducted.":
+    "<b>"+activeCount+" active</b> · "+(100-pct)+"% of the board still in play. No penalties for waiting.";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-donut],[data-donut-btn]"),function(el){
+    el.addEventListener("click",function(){
+      donutSel=el.getAttribute("data-donut")||el.getAttribute("data-donut-btn");renderGraphs();
+    });
+  });
+
+  /* Body vs Practice */
+  var bodyLvl=5+Math.floor(state.bodyXp/100), practiceLvl=3+Math.floor(state.practiceXp/100);
+  var statData=[
+    {key:"Body",value:400+state.bodyXp},
+    {key:"Practice",value:200+state.practiceXp}
+  ];
+  $("statChart").innerHTML=barChart(statData,{colors:["#39e88c","#b18cff"],fallback:500,selected:statSel,
+    aria:"Bar chart comparing Body at "+statData[0].value+" total stat XP, level "+bodyLvl+
+      ", with Practice at "+statData[1].value+" total stat XP, level "+practiceLvl,
+    label:function(d){return d.key.toUpperCase()+" · LV "+(d.key==="Body"?bodyLvl:practiceLvl);},
+    describe:function(d){return d.key+": "+d.value+" total stat XP";}});
+  if(statSel==="Body"){
+    $("statReadout").innerHTML="<b>Body · Lv. "+bodyLvl+"</b> · "+statData[0].value+
+      " total stat XP · +"+state.bodyXp+" earned in the System · "+(100-(state.bodyXp%100))+" XP to Lv. "+(bodyLvl+1);
+  }else{
+    $("statReadout").innerHTML="<b>Practice · Lv. "+practiceLvl+"</b> · "+statData[1].value+
+      " total stat XP · +"+state.practiceXp+" earned in the System · "+(100-(state.practiceXp%100))+" XP to Lv. "+(practiceLvl+1);
+  }
+  bindChartKeys("statChart",function(k){statSel=k;renderGraphs();});
+
+  /* Focus minutes per day */
+  var focusData=daySeries(7,"focus");
+  var focusTotal=focusData.reduce(function(s,d){return s+d.value;},0);
+  if(!focusData.some(function(d){return d.key===focusSel;})) focusSel=todayKey();
+  $("focusWeekTotal").textContent=focusTotal+" min this week";
+  $("focusChart").innerHTML=barChart(focusData,{color:"#ffd34d",fallback:30,selected:focusSel,
+    aria:"Bar chart of focus minutes per day over the last 7 days, "+focusTotal+" minutes total",
+    describe:function(d){return fmtDay(d.key)+": "+d.value+" focus minutes";}});
+  var focusPick=focusData.filter(function(d){return d.key===focusSel;})[0];
+  $("focusReadout").innerHTML=focusTotal===0?
+    "<b>"+fmtDay(focusPick.key)+(focusPick.key===todayKey()?" (today)":"")+"</b> · 0 focus minutes. Finish a session below and this graph lights up.":
+    "<b>"+fmtDay(focusPick.key)+(focusPick.key===todayKey()?" (today)":"")+"</b> · "+focusPick.value+
+      " focus minutes · "+Math.round(focusPick.value/focusTotal*100)+"% of this week";
+  bindChartKeys("focusChart",function(k){focusSel=k;renderGraphs();});
+  graphsAnimated=true;
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-xp-range]"),function(b){
+  b.addEventListener("click",function(){xpRange=+b.getAttribute("data-xp-range");renderGraphs();});
+});
+
+function renderAll(){renderStatus();renderGraphs();renderFilters();renderQuests();renderMarket();renderLog();renderTimer();}
 
 /* ---------- Quest actions ---------- */
 function completeQuest(id){
@@ -640,11 +938,13 @@ function completeQuest(id){
 function undoQuest(id){
   var x=state.quests.filter(function(q){return q.id===id;})[0];
   if(!x||!x.done) return;
+  var doneKey=(x.doneDate&&/^\d{4}-\d{2}-\d{2}$/.test(x.doneDate))?x.doneDate:todayKey();
   x.done=false; x.doneDate=null; state.cleared=Math.max(0,state.cleared-1);
   state.lifetimeXp=Math.max(0,state.lifetimeXp-x.xp);
   state.coins=Math.max(0,state.coins-x.xp);
   if(x.stat==="Body") state.bodyXp=Math.max(0,state.bodyXp-x.xp);
   if(x.stat==="Practice") state.practiceXp=Math.max(0,state.practiceXp-x.xp);
+  recordXp(-x.xp,x.stat,doneKey);
   logEvent("Reopened \""+x.title+"\"");
   save(); renderAll(); toast("Quest reopened. No penalty, just a correction.");
 }
@@ -744,6 +1044,7 @@ function finishTimer(){
   state.timer.running=false; state.timer.started=false; state.timer.endAt=null;
   state.timer.remaining=state.timer.minutes*60;
   var newLevel=bankXp(reward,"Practice");
+  recordFocus(mins);
   state.focus=Math.min(100,state.focus+10);
   logEvent("Focus session complete: "+mins+" min (+"+reward+" XP, +"+reward+" coins)");
   save(); renderAll(); beep();
