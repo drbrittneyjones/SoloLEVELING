@@ -7,15 +7,24 @@
 <link rel="icon" href="data:,">
 <title>Solo Leveling System</title>
 <script>
-/* Embed views: ?view=status|graphs|quests|timer|companion|grouppractice|
-   marketplace shows only that part of the System, so different sections can
-   be embedded in different areas of the Notion page. No parameter (or an
-   unknown one) = full System. All views share the same localStorage state
-   on this origin and sync live via storage events. */
+/* Embed views: ?view=NAME shows only that part of the System, so different
+   sections can be embedded in different areas of the Notion page, each in a
+   short block with little scrolling inside it. Views: status (trimmed),
+   energy, graphs, graphs-xp, graphs-exercise, graphs-progress, quests,
+   quests-daily, quests-weekly (weekly + side + add-a-quest), timer,
+   companion, grouppractice, grouppractice-main, grouppractice-tasky,
+   marketplace. No parameter (or an unknown one) = full System. All views
+   share the same localStorage state on this origin and sync live via
+   storage events, so completing a quest anywhere banks XP/coins everywhere. */
 (function(){
   var view="full";
-  var titles={status:"Status",graphs:"Graphs",quests:"Quests",timer:"Focus Timer",
-    companion:"Companion",grouppractice:"Group Practice",marketplace:"Marketplace"};
+  var titles={status:"Status",energy:"Daily Energy",graphs:"Graphs",
+    "graphs-xp":"XP Per Day","graphs-exercise":"Exercise Minutes",
+    "graphs-progress":"Progress",quests:"Quests","quests-daily":"Daily Quests",
+    "quests-weekly":"Weekly & Side Quests",timer:"Focus Timer",
+    companion:"Companion",grouppractice:"Group Practice",
+    "grouppractice-main":"Group Practice · Main & Side",
+    "grouppractice-tasky":"Tasky Checklist",marketplace:"Marketplace"};
   try{
     var v=new URLSearchParams(window.location.search).get("view");
     if(titles.hasOwnProperty(v)) view=v;
@@ -207,14 +216,69 @@
   .legend button[aria-pressed="true"]{border-color:var(--cyan);color:#fff;background:rgba(45,212,238,.12)}
   .swatch{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px}
   .charts-grid{align-items:start}
-  /* Partial embed views: show only the sections tagged for that view. */
+  /* Partial embed views: show only the parts tagged for that view. An
+     element lists every view it belongs to in data-views; untagged parts
+     show whenever their section does. In the full System everything shows
+     (except the group-practice area, below). */
   html[data-view="status"] [data-views]:not([data-views~="status"]),
+  html[data-view="energy"] [data-views]:not([data-views~="energy"]),
   html[data-view="graphs"] [data-views]:not([data-views~="graphs"]),
+  html[data-view="graphs-xp"] [data-views]:not([data-views~="graphs-xp"]),
+  html[data-view="graphs-exercise"] [data-views]:not([data-views~="graphs-exercise"]),
+  html[data-view="graphs-progress"] [data-views]:not([data-views~="graphs-progress"]),
   html[data-view="quests"] [data-views]:not([data-views~="quests"]),
+  html[data-view="quests-daily"] [data-views]:not([data-views~="quests-daily"]),
+  html[data-view="quests-weekly"] [data-views]:not([data-views~="quests-weekly"]),
   html[data-view="timer"] [data-views]:not([data-views~="timer"]),
   html[data-view="companion"] [data-views]:not([data-views~="companion"]),
   html[data-view="grouppractice"] [data-views]:not([data-views~="grouppractice"]),
+  html[data-view="grouppractice-main"] [data-views]:not([data-views~="grouppractice-main"]),
+  html[data-view="grouppractice-tasky"] [data-views]:not([data-views~="grouppractice-tasky"]),
   html[data-view="marketplace"] [data-views]:not([data-views~="marketplace"]){display:none}
+  /* Bits that belong to one small view only, not even the full System
+     (where the same info already appears in its home section). */
+  [data-only]{display:none!important}
+  html[data-view="energy"] [data-only~="energy"]{display:block!important}
+  .energy-block{margin-top:20px}
+  .gp-summary{margin-top:16px}
+  /* Compact small views: short embed blocks, minimal padding, no big
+     headers, so there is little or nothing to scroll inside each one. */
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) body{
+    padding:6px 6px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) .wrap{gap:10px}
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) .panel{padding:13px 12px}
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) h1{font-size:34px}
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) h2{font-size:20px}
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) .sub{font-size:13px}
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) .mini{padding:10px}
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) .quest{padding:10px;margin-bottom:8px}
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) .quest .qtitle{font-size:16.5px;margin:6px 0 2px}
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) .qactions{margin-top:8px}
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) .group-title{margin:12px 0 8px}
+  html:is([data-view="status"],[data-view="energy"],[data-view^="graphs-"],
+    [data-view^="quests-"],[data-view^="grouppractice-"]) .group-title:first-child{margin-top:0}
+  html:is([data-view^="graphs-"]) .chart-card{margin-top:0;padding:11px 11px 9px}
+  html:is([data-view^="graphs-"]) .chart-card .chart-sub{font-size:12.5px}
+  html[data-view="graphs-progress"] .donut-wrap{max-width:190px}
+  html[data-view="status"] .level-ring{width:112px}
+  html[data-view="status"] .level-num{font-size:44px}
+  html[data-view="status"] .coins-grid{grid-template-columns:1fr}
+  html[data-view="energy"] .energy-block{margin-top:0}
+  html[data-view="energy"] .energy{margin-top:10px}
+  html:is([data-view^="grouppractice-"]) .gp-summary{margin-top:0}
+  html[data-view="quests-weekly"] form .field{margin-bottom:8px}
+  html:is([data-view^="graphs-"]) .charts-grid{margin-top:0!important}
   /* The group-practice area is an embed of its own; the full System keeps
      those quests in the Quest Log, so don't duplicate them there. */
   html[data-view="full"] [data-views~="grouppractice"]{display:none}
@@ -232,13 +296,14 @@
   </div>
 
   <!-- STATUS PROFILE -->
-  <section class="panel" aria-label="Status profile" data-views="status">
+  <section class="panel" aria-label="Status profile" data-views="status energy">
+    <div data-views="status">
     <div class="kicker">System.OS // Status Profile</div>
     <div class="profile-grid">
       <div>
         <div class="mono" style="color:var(--cyan-dim);font-size:12px;letter-spacing:.24em;margin-top:10px">CLASS ID: TYPE-HE</div>
         <h1>Healer</h1>
-        <div class="sub">Current Arc: <b style="color:var(--text)">The Ownership Arc</b><br>
+        <div class="sub" data-views="full">Current Arc: <b style="color:var(--text)">The Ownership Arc</b><br>
         Boss fight cleared: Georgia license renewal submitted December 12.</div>
       </div>
       <div class="level-box">
@@ -257,7 +322,7 @@
       </div>
     </div>
 
-    <svg class="ecg" viewBox="0 0 600 34" preserveAspectRatio="none" aria-hidden="true">
+    <svg class="ecg" data-views="full" viewBox="0 0 600 34" preserveAspectRatio="none" aria-hidden="true">
       <polyline points="0,17 90,17 110,17 122,4 134,29 146,17 250,17 268,17 280,2 292,30 304,17 430,17 448,17 460,5 472,28 484,17 600,17"
         fill="none" stroke="#59e6f5" stroke-width="2"/>
     </svg>
@@ -272,13 +337,13 @@
       <span class="mono" style="color:var(--cyan-dim);font-size:12px">LIFETIME <span id="lifetimeXp">180</span> XP</span>
     </div>
 
-    <div class="grid2" style="margin-top:16px">
+    <div class="grid2 coins-grid" style="margin-top:16px">
       <div class="mini">
         <div class="kicker" style="color:var(--gold)">Coins</div>
         <div class="bigstat" style="color:var(--gold)" id="coinsNum">180</div>
-        <div class="sub" style="margin-top:2px">Spend them in the Marketplace below.</div>
+        <div class="sub" style="margin-top:2px">Spend them in the Marketplace.</div>
       </div>
-      <div class="mini">
+      <div class="mini" data-views="full">
         <div class="kicker">Quests Cleared</div>
         <div class="bigstat" id="clearedNum">2</div>
         <div class="sub" style="margin-top:2px">Every clear is banked. Nothing is ever deducted.</div>
@@ -300,7 +365,10 @@
       </div>
     </div>
 
-    <div style="margin-top:20px">
+    </div><!-- /status core -->
+    <div class="energy-block" data-views="energy">
+      <div class="sub" data-only="energy" style="margin:0 0 12px">Current Arc: <b style="color:var(--text)">The Ownership Arc</b><br>
+      Boss fight cleared: Georgia license renewal submitted December 12.</div>
       <div class="rowline">
         <span class="kicker">Daily Energy</span>
         <button class="btn small" id="restBtn" type="button">Rest · Restore HP</button>
@@ -322,12 +390,14 @@
   </section>
 
   <!-- PROGRESS GRAPHS -->
-  <section class="panel" aria-label="Progress graphs" data-views="graphs">
+  <section class="panel" aria-label="Progress graphs" data-views="graphs graphs-xp graphs-exercise graphs-progress">
+    <div data-views="graphs">
     <div class="kicker">// System Analytics</div>
     <h2>Progress Graphs</h2>
     <div class="sub">Live from your System state. Tap any bar or segment to inspect it. Completing a quest or finishing a focus session redraws every graph on the spot.</div>
+    </div>
 
-    <div class="chart-card">
+    <div class="chart-card" data-views="graphs graphs-xp">
       <div class="rowline">
         <div>
           <h3>XP Earned Per Day</h3>
@@ -346,7 +416,7 @@
       <div class="chart-readout" id="xpReadout" aria-live="polite"></div>
     </div>
 
-    <div class="grid2 charts-grid">
+    <div class="grid2 charts-grid" data-views="graphs graphs-progress" style="margin-top:14px">
       <div class="chart-card">
         <h3>Quest Completion</h3>
         <div class="chart-sub">Cleared vs still active on the board right now.</div>
@@ -363,7 +433,7 @@
       </div>
     </div>
 
-    <div class="chart-card">
+    <div class="chart-card" data-views="graphs graphs-exercise">
       <div class="rowline">
         <div>
           <h3>Exercise Minutes Per Day</h3>
@@ -384,7 +454,8 @@
   </section>
 
   <!-- QUEST LOG -->
-  <section class="panel" aria-label="Quest log" data-views="quests">
+  <section class="panel" aria-label="Quest log" data-views="quests quests-daily quests-weekly">
+    <div data-views="quests">
     <div class="rowline">
       <div>
         <div class="kicker">// Tactical Uplink</div>
@@ -393,12 +464,14 @@
       <span class="tag" id="activeCount">— active</span>
     </div>
     <div class="sub">Tap <b style="color:var(--green)">COMPLETE</b> and the System banks your XP and coins on the spot. Daily quests refresh on a new day, weekly quests on a new week. Missed quests cost nothing, ever.</div>
-    <div class="filters" id="filters" role="group" aria-label="Filter quests"></div>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter quests" data-views="quests"></div>
     <div id="questList"></div>
   </section>
 
   <!-- GROUP PRACTICE / OWNERSHIP ARC -->
-  <section class="panel" aria-label="Group practice goals" data-views="grouppractice">
+  <section class="panel" aria-label="Group practice goals" data-views="grouppractice grouppractice-main grouppractice-tasky">
+    <div data-views="grouppractice">
     <div class="rowline">
       <div>
         <div class="kicker">// Ownership Arc</div>
@@ -407,8 +480,9 @@
       <span class="tag practice" id="gpCount">— cleared</span>
     </div>
     <div class="sub">The build-the-group-practice quests, in their own area: the Tasky checklist, the group shell, contracts and credentialing, supervision and hiring, and the ownership decisions around them. Completing one here banks XP and coins everywhere, same as the Quest Log.</div>
+    </div>
 
-    <div class="grid2" style="margin-top:16px">
+    <div class="grid2 gp-summary" data-views="grouppractice grouppractice-main">
       <div class="mini">
         <div class="kicker" style="color:var(--violet)">Arc Progress</div>
         <div class="bigstat" style="color:var(--violet)" id="gpCleared">0 / 0</div>
@@ -482,7 +556,7 @@
   </section>
 
   <!-- ADD QUEST -->
-  <section class="panel" aria-label="Add a quest" data-views="quests">
+  <section class="panel" aria-label="Add a quest" data-views="quests quests-weekly">
     <div class="kicker">New Objective</div>
     <h2>Add a Quest</h2>
     <form id="addQuestForm" style="margin-top:14px">
@@ -763,6 +837,7 @@ function celebrateLevel(newLevel){
 }
 
 /* ---------- Rendering ---------- */
+var VIEW=document.documentElement.getAttribute("data-view")||"full";
 var FILTERS=["All","Daily","Weekly","Side","Main","Tasky","Cleared"];
 var activeFilter="All";
 
@@ -799,6 +874,22 @@ function renderQuests(){
   var list=$("questList"), html="";
   var active=state.quests.filter(function(x){return !x.done;}).length;
   $("activeCount").textContent=active+" active";
+  /* Small quest embeds show only their slice, cleared included so the
+     day's/week's progress (and Undo) stays visible in the short block. */
+  var slice=VIEW==="quests-daily"?["Daily"]:
+    VIEW==="quests-weekly"?["Weekly","Side"]:null;
+  if(slice){
+    slice.forEach(function(g){
+      var items=state.quests.filter(function(x){return x.type===g;});
+      if(!items.length) return;
+      var doneCount=items.filter(function(x){return x.done;}).length;
+      html+='<div class="group-title"><h3>'+GROUP_LABEL[g]+'</h3><span class="mono" style="color:var(--muted)">'+doneCount+' / '+items.length+' cleared</span></div>';
+      html+=items.map(questCard).join("");
+    });
+    list.innerHTML=html||'<div class="empty">Nothing on this slice of the board right now.</div>';
+    bindQuestActions(list);
+    return;
+  }
   if(activeFilter==="Cleared"){
     var cleared=state.quests.filter(function(x){return x.done;});
     html+='<div class="group-title"><h3>Cleared</h3><span class="mono" style="color:var(--muted)">'+cleared.length+'</span></div>';
@@ -864,7 +955,11 @@ function renderGroupPractice(){
   $("gpXpAvailable").textContent=xpAvailable+" XP";
   $("gpXpBanked").textContent=xpBanked+" XP banked from this arc so far. Coins match XP, one for one.";
   var html="";
-  GP_GROUPS.forEach(function(g){
+  /* Small group-practice embeds: main = Main + Side groups (with the arc
+     summary above), tasky = the 20-item checklist on its own. */
+  var gpGroups=VIEW==="grouppractice-main"?GP_GROUPS.slice(0,2):
+    VIEW==="grouppractice-tasky"?GP_GROUPS.slice(2):GP_GROUPS;
+  gpGroups.forEach(function(g){
     var items=g.ids.map(function(id){return byId[id];}).filter(Boolean);
     if(!items.length) return;
     var doneCount=items.filter(function(x){return x.done;}).length;
