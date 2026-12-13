@@ -698,7 +698,7 @@
       <div class="rowline">
         <div>
           <h3>XP Earned Per Day</h3>
-          <div class="chart-sub">Quest and focus XP banked each day. Days before today are seeded from your exercise log: 15 XP for each workout day, the Peloton daily quest value.</div>
+          <div class="chart-sub">Quest and focus XP banked each day. Days before Dec 12 are seeded from your exercise log: 15 XP for each workout day, the Peloton daily quest value.</div>
         </div>
         <div class="range-toggle" role="group" aria-label="XP chart range">
           <button type="button" class="chip" data-xp-range="7" aria-pressed="false">7 days</button>
@@ -1102,8 +1102,11 @@ var MARKET = [
 function seedState(){
   var history={};
   /* Dec 12, 2026: Easier Mind naming + business plan (65 Practice XP)
-     and all seven daily quests (85 XP: 65 Body, 20 Practice). */
-  history["2026-12-12"]={xp:150,focus:0,body:65,practice:85,spirit:0,exercise:0};
+     and all seven daily quests (85 XP: 65 Body, 20 Practice), plus
+     96 exercise minutes that evening (9:29-11:05 PM, Health Connect,
+     confirmed Dec 13). The exercise minutes add no XP here; the
+     Peloton daily is already inside the 85. */
+  history["2026-12-12"]={xp:150,focus:0,body:65,practice:85,spirit:0,exercise:96};
   var quests=seedQuests();
   /* The Dec 12 dailies show cleared on Dec 12 itself; seeded on a later
      day they have already refreshed for the new day, XP still banked. */
@@ -1126,15 +1129,20 @@ function seedState(){
   return s;
 }
 /* Seeded graph history from Brittney's synced workout sessions
-   (Health Connect, checked Dec 12, 2026): exact exercise minutes per day.
-   Each workout day counts as her Peloton daily quest, 15 XP. This feeds
-   the graphs only; it never adds to level, coins, or lifetime XP. */
-var HISTORY_SEED_ID="exercise-log-2026-12-12";
+   (Health Connect, checked Dec 12, 2026; the Dec 12 evening session,
+   9:29-11:05 PM, 96 active minutes, confirmed Dec 13): exact exercise
+   minutes per day. Workout days before Dec 12 count as her Peloton
+   daily quest, 15 seeded XP; Dec 12 onward the XP is real banked
+   quest XP, so no seeded XP is added for it. This feeds the graphs
+   only; it never adds to level, coins, or lifetime XP. The seed id
+   is bumped whenever the log gains a day, so states saved under an
+   older id re-apply and pick the correction up. */
+var HISTORY_SEED_ID="exercise-log-2026-12-13";
 var EXERCISE_LOG={
   "2026-11-28":128,"2026-11-29":173,"2026-11-30":108,"2026-12-01":118,
   "2026-12-02":0,"2026-12-03":140,"2026-12-04":0,"2026-12-05":144,
   "2026-12-06":69,"2026-12-07":96,"2026-12-08":0,"2026-12-09":60,
-  "2026-12-10":123,"2026-12-11":64
+  "2026-12-10":123,"2026-12-11":64,"2026-12-12":96
 };
 function applySeededHistory(s){
   if(!s.history||typeof s.history!=="object") s.history={};
@@ -1142,12 +1150,15 @@ function applySeededHistory(s){
     var mins=EXERCISE_LOG[day];
     var existing=s.history[day];
     if(existing&&(existing.xp>0||existing.focus>0)){
-      /* Real System activity already logged that day: only fill in the
-         exercise minutes, never overwrite earned XP. */
-      if(existing.exercise===undefined) existing.exercise=mins;
+      /* Real System activity already logged that day: the synced log
+         is the source of truth for exercise minutes, so its value
+         replaces a stale seeded one (Dec 12 was saved as 0 before
+         that evening's session synced). Earned XP is never touched. */
+      existing.exercise=mins;
       return;
     }
-    s.history[day]={xp:mins>0?15:0,focus:0,body:mins>0?15:0,practice:0,spirit:0,exercise:mins};
+    var seededXp=(mins>0&&day<"2026-12-12")?15:0;
+    s.history[day]={xp:seededXp,focus:0,body:seededXp,practice:0,spirit:0,exercise:mins};
   });
   s.historySeeded=HISTORY_SEED_ID;
 }
@@ -1801,7 +1812,7 @@ function renderGraphs(){
   var xpPick=xpData.filter(function(d){return d.key===xpSel;})[0];
   $("xpReadout").innerHTML="<b>"+fmtDay(xpPick.key)+(xpPick.key===todayKey()?" (today)":"")+"</b> · "+
     xpPick.value+" XP banked"+
-    (xpPick.key<todayKey()&&EXERCISE_LOG.hasOwnProperty(xpPick.key)?" · seeded from your exercise log":"")+
+    (xpPick.key<todayKey()&&xpPick.key<"2026-12-12"&&EXERCISE_LOG.hasOwnProperty(xpPick.key)?" · seeded from your exercise log":"")+
     (xpTotal>0?" · "+Math.round(xpPick.value/xpTotal*100)+"% of the last "+xpRange+" days":"");
   bindChartKeys("xpChart",function(k){xpSel=k;renderGraphs();});
 
