@@ -1056,7 +1056,6 @@ function seedQuests(){return [
   q("s4","Write associate SOPs","Side","Practice",30),
   q("s5","File GA supervision contract","Side","Practice",30),
   q("s6","Credential directly with UnitedHealthcare","Side","Practice",40),
-  q("s7","Decide on asynchronous teaching before Capella Jan 7 deadline","Side","Practice",25),
   q("fn1","Fraid Not: check name clearance (USPTO + app stores)","Side","Practice",25,false,"Launch chain step 1 of 8. Search the name and close variants; pivot before branding if there is a conflict."),
   q("fn2","Fraid Not: secure domain + social handles","Side","Practice",15,false,"Launch chain step 2 of 8. Same name everywhere a worried person might search."),
   q("fn3","Fraid Not: add privacy policy, terms, not-therapy disclaimer + crisis resources","Side","Practice",25,false,"Launch chain step 3 of 8. Crisis resources reachable in two taps from anywhere."),
@@ -1213,13 +1212,27 @@ function mergeSeedQuests(s){
    are untouched; this only removes the quest cards. Runs AFTER the
    Dec 12 recorded-clears banking below, so a state saved before those
    clears still banks them exactly once before the cards disappear. */
-var PRUNED_IDS={d1:1,d7:1,w1:1,w2:1,s1:1,m2:1};
+/* s7 (asynchronous teaching) pruned Dec 13, 2026: teaching is not
+   about the practice, so it leaves the board too. Practice quests are
+   group practice / Fraid Not ventures only. */
+var PRUNED_IDS={d1:1,d7:1,w1:1,w2:1,s1:1,m2:1,s7:1};
 function pruneQuests(st){
   if(!st||!Array.isArray(st.quests)) return false;
   var before=st.quests.length;
   st.quests=st.quests.filter(function(x){return !PRUNED_IDS[x.id];});
   if(typeof st.spiritXp!=="number") st.spiritXp=0;
-  return st.quests.length!==before;
+  var changed=st.quests.length!==before;
+  /* Clear any saved log mention of the teaching quest. */
+  if(Array.isArray(st.log)){
+    var beforeLog=st.log.length;
+    st.log=st.log.filter(function(l){
+      return !(l&&typeof l.msg==="string"&&
+        (l.msg.indexOf("asynchronous teaching")!==-1||
+         l.msg.indexOf("Capella")!==-1));
+    });
+    if(st.log.length!==beforeLog) changed=true;
+  }
+  return changed;
 }
 var state=load();
 if(mergeSeedQuests(state)) save();
@@ -1602,13 +1615,13 @@ function bindQuestActions(container){
    the boss fights stay out of this area. */
 var GROUP_PRACTICE_IDS=[
   "m3","m4","m5","m1","m6",               /* group shell, Aetna/Cigna, recruit LAPC, first hire, passive income */
-  "s2","s3","s4","s5","s6","s7",          /* Optum letter, attorney, SOPs, supervision contract, UHC credentialing, async teaching */
+  "s2","s3","s4","s5","s6",               /* Optum letter, attorney, SOPs, supervision contract, UHC credentialing */
   "t1","t2","t3","t4","t5","t6","t7","t8","t9","t10",
   "t11","t12","t13","t14","t15","t16","t17","t18","t19","t20" /* Tasky checklist */
 ];
 var GP_GROUPS=[
   {label:"Main Quests · Build the Group",ids:["m3","m4","m5","m1","m6"]},
-  {label:"Side Quests · Paperwork, Contracts & Decisions",ids:["s6","s2","s3","s5","s4","s7"]},
+  {label:"Side Quests · Paperwork, Contracts & Decisions",ids:["s6","s2","s3","s5","s4"]},
   {label:"Tasky Checklist",ids:["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10",
     "t11","t12","t13","t14","t15","t16","t17","t18","t19","t20"]}
 ];
