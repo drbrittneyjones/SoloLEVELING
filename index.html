@@ -17,7 +17,8 @@
    quests-daily, quests-weekly (weekly + side + add-a-quest), timer,
    companion, grouppractice, grouppractice-main, grouppractice-tasky,
    marketplace, radar (STATISTICS radar map), heatmap (12-week activity
-   calendar), journey (quest journey map). No parameter (or an unknown
+   calendar), journey (quest journey map), fraidnot (Fraid Not launch
+   steps + Replit prompt). No parameter (or an unknown
    one) = full System. All views
    share the same localStorage state on this origin and sync live via
    storage events, so completing a quest anywhere banks XP/coins everywhere. */
@@ -30,7 +31,8 @@
     companion:"Companion",grouppractice:"Group Practice",
     "grouppractice-main":"Group Practice · Main & Side",
     "grouppractice-tasky":"Tasky Checklist",marketplace:"Marketplace",
-    radar:"Statistics",heatmap:"Activity Map",journey:"Journey Map"};
+    radar:"Statistics",heatmap:"Activity Map",journey:"Journey Map",
+    fraidnot:"Fraid Not Launch"};
   try{
     var v=new URLSearchParams(window.location.search).get("view");
     if(titles.hasOwnProperty(v)) view=v;
@@ -398,6 +400,25 @@
   .journey-node.next .node-ring{filter:drop-shadow(0 0 8px rgba(255,211,77,.9));animation:nodePulseGold 1.8s ease-in-out infinite}
   @keyframes nodePulseGold{0%,100%{filter:drop-shadow(0 0 4px rgba(255,211,77,.6))}50%{filter:drop-shadow(0 0 14px rgba(255,211,77,1))}}
   @media (prefers-reduced-motion:reduce){.radar-poly,.radar-scan,.radar-scan2,.banner::after,.panel::before,.quest.boss,.quest.boss::before,.bar>i::after,.level-ring,.portrait .aura,.companion-img,.heat-cell.lvl4,.journey-flow,.journey-node .node-ring{animation:none}body::before{animation:none}}
+  /* Fraid Not launch chain + Replit prompt */
+  .launch-steps{list-style:none;margin:14px 0 0;padding:0;counter-reset:launch}
+  .launch-steps li{position:relative;border:1px solid var(--line);margin-bottom:9px;padding:12px 14px 12px 58px;
+    background:linear-gradient(155deg,rgba(38,22,84,.42),rgba(5,3,16,.82) 60%);
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+  .launch-steps li::before{counter-increment:launch;content:counter(launch,decimal-leading-zero);
+    position:absolute;left:13px;top:12px;font-family:"Orbitron",sans-serif;font-weight:900;font-size:19px;
+    color:var(--violet);text-shadow:0 0 12px rgba(139,92,246,.8)}
+  .launch-steps li.boss-step{border-color:rgba(255,93,115,.65);
+    background:linear-gradient(155deg,rgba(88,12,32,.55),rgba(16,4,14,.92) 62%)}
+  .launch-steps li.boss-step::before{content:"⚔";color:var(--red);text-shadow:0 0 12px rgba(255,93,115,.85)}
+  .launch-steps .ls-title{font-weight:700;font-size:17.5px;line-height:1.35}
+  .launch-steps .ls-note{color:var(--muted);font-size:14.5px;line-height:1.5;margin-top:2px}
+  .launch-steps .reward{float:right;margin:2px 0 6px 10px}
+  .prompt-box{border:1px solid var(--line);background:rgba(5,3,16,.85);margin-top:12px;padding:14px}
+  .prompt-box summary{cursor:pointer;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);min-height:28px}
+  .prompt-box pre{white-space:pre-wrap;word-break:break-word;margin:12px 0 0;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.65;color:var(--text)}
   /* Partial embed views: show only the parts tagged for that view. An
      element lists every view it belongs to in data-views; untagged parts
      show whenever their section does. In the full System everything shows
@@ -419,7 +440,8 @@
   html[data-view="marketplace"] [data-views]:not([data-views~="marketplace"]),
   html[data-view="radar"] [data-views]:not([data-views~="radar"]),
   html[data-view="heatmap"] [data-views]:not([data-views~="heatmap"]),
-  html[data-view="journey"] [data-views]:not([data-views~="journey"]){display:none}
+  html[data-view="journey"] [data-views]:not([data-views~="journey"]),
+  html[data-view="fraidnot"] [data-views]:not([data-views~="fraidnot"]){display:none}
   html:is([data-view="radar"],[data-view="heatmap"],[data-view="journey"]) body{
     padding:6px 6px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   html:is([data-view="radar"],[data-view="heatmap"],[data-view="journey"]) .wrap{gap:10px}
@@ -718,6 +740,75 @@
     <div id="questList"></div>
   </section>
 
+  <!-- FRAID NOT LAUNCH CHAIN -->
+  <section class="panel" aria-label="Fraid Not launch steps and Replit prompt" data-views="fraidnot full">
+    <div class="banner"><div class="banner-row"><div>
+        <div class="bk">// Practice · Passive Income Gate</div>
+        <h2>Fraid Not: Launch &amp; Ship</h2>
+      </div>
+      <span class="tag practice">380 XP chain</span>
+    </div></div>
+    <div class="sub">The worry-window app, from name check to live in the stores. Each step is also a Side quest in the Quest Log (+ Practice), so clearing it there banks the XP and coins. The boss clears when Fraid Not is live on both stores.</div>
+    <ol class="launch-steps">
+      <li><span class="reward">+25 XP</span><div class="ls-title">Check name clearance</div>
+        <div class="ls-note">Search USPTO trademarks and both app stores for "Fraid Not" and close variants. If there is a conflict, pivot the name before building a brand on it.</div></li>
+      <li><span class="reward">+15 XP</span><div class="ls-title">Secure domain + social handles</div>
+        <div class="ls-note">Grab the domain and the same handle everywhere (Instagram, TikTok, X) so the name is yours in every place a worried person might search.</div></li>
+      <li><span class="reward">+25 XP</span><div class="ls-title">Privacy, terms, disclaimer, crisis resources</div>
+        <div class="ls-note">Privacy policy, terms, a plain not-therapy disclaimer, and crisis resources (988 in the US) reachable in two taps from anywhere in the app.</div></li>
+      <li><span class="reward">+40 XP</span><div class="ls-title">Build worry tools v2 in Replit</div>
+        <div class="ls-note">Paste the prompt below into Replit Agent. It adds a full worry toolkit around the worry window: parking lot, thought records, defusion, body-first calming, night dump, coping card.</div></li>
+      <li><span class="reward">+40 XP</span><div class="ls-title">Beta test with 10 people</div>
+        <div class="ls-note">Watch where they stall or get confused, then fix the top issues only. Ten real users beat a hundred imagined ones.</div></li>
+      <li><span class="reward">+30 XP</span><div class="ls-title">App store listing</div>
+        <div class="ls-note">Screenshots that show the relief (park it, window it, let it go), a description in plain language, keywords, and pricing.</div></li>
+      <li><span class="reward">+25 XP</span><div class="ls-title">Submit for review (Apple + Google)</div>
+        <div class="ls-note">Send both builds in. Health-adjacent apps get extra questions, so have the disclaimer and crisis resources easy for a reviewer to find.</div></li>
+      <li><span class="reward">+30 XP</span><div class="ls-title">Launch post + tell your list</div>
+        <div class="ls-note">Announce it where your people already are, and ask early users for honest reviews. First reviews carry the listing.</div></li>
+      <li class="boss-step"><span class="reward">+150 XP</span><div class="ls-title">Boss Fight: Ship Fraid Not to the app stores</div>
+        <div class="ls-note">Clears when Fraid Not is live on Apple and Google. A product that earns while you rest: that is the Ownership Arc working.</div></li>
+    </ol>
+
+    <div class="group-title"><h3>Replit Prompt · Worry Tools v2</h3><span class="mono" style="color:var(--muted)">COPY · PASTE · BUILD</span></div>
+    <div class="sub">One tap copies the whole prompt. Paste it into Replit Agent inside your Fraid Not project.</div>
+    <div class="qactions">
+      <button type="button" class="btn primary" id="copyPromptBtn">Copy the Replit Prompt</button>
+    </div>
+    <details class="prompt-box">
+      <summary>Read the full prompt</summary>
+      <pre id="replitPrompt">Build Fraid Not v2: add a worry toolkit to my existing app.
+
+Context: Fraid Not is a worry-window app for high-functioning anxious people. Core idea: instead of worrying all day, you park worries as they come up and give them a scheduled window later. I am a licensed clinical psychologist, so the tools must be evidence-informed (CBT and ACT based), warm, plain-spoken, and never sound like a chatbot therapist. This app is self-help. It is not therapy, not diagnosis, and not crisis care.
+
+First, inspect the existing codebase and tell me the current stack, routes, data model, and design system before changing anything. Reuse the existing design language, components, and storage. Do not rebuild from scratch, and do not break the existing worry window flow.
+
+Add these tools, each as its own screen reachable from a simple Toolkit hub:
+
+1. Worry Parking Lot: quick-capture a worry in under 10 seconds (text, optional intensity 0-10, optional tag: work, health, money, relationships, other). Parked worries wait for the next worry window. Show a gentle confirmation: "Parked. You do not have to carry this right now."
+2. Worry Window session: a timed session (default 15 minutes, adjustable) that walks through parked worries one at a time: keep, schedule an action, reframe, or let go. End with a short summary and a closing ritual screen.
+3. Solvable or hypothetical? A worry-tree flow: "Can I do anything about this right now?" If yes, turn it into one small next step with a date. If no, route to letting go and defusion.
+4. Thought record, lite: situation, automatic thought, evidence for, evidence against, a more balanced thought, then re-rate intensity. One screen with progressive steps, not a form wall.
+5. Worst / most likely / best: three boxes, then "What would I do if the worst happened, and how would I cope?" to build coping confidence.
+6. Defusion cards: short ACT exercises. Name the story ("I am having the thought that..."), thank your mind, leaves on a stream with a timer, sing the worry to a silly tune (text prompt only).
+7. Body first: 60-second physiological sigh breathing, box breathing, 5-4-3-2-1 grounding, and a 2-minute progressive muscle relaxation, each with a calm timer and no audio requirement.
+8. Night worry dump: a bedtime brain dump that parks everything for tomorrow's window, dims the UI, and ends with "The window will hold these. Sleep now." No sleep advice beyond that.
+9. Coping card: the user builds a personal card (my top 3 worries, what helps, who I can text, one sentence to remember), shareable as an image or copyable text.
+10. Progress, gently: worry intensity before vs after each window, worries parked vs resolved per week, current streak. No shame mechanics, no red badges, no penalties for missed days. Rest counts.
+
+Safety and trust requirements:
+- A persistent, plain disclaimer: self-help tool, not therapy, not a substitute for professional care.
+- A crisis resources screen (988 in the US, plus local emergency guidance) reachable in two taps from anywhere. If a user types self-harm language in a worry, show a supportive interstitial with resources before continuing. Do not attempt risk assessment.
+- No diagnosis, no symptom scoring that labels the user, no medical claims.
+- Privacy: worries are sensitive. Store locally on the device by default. If you add accounts or sync, explain exactly what leaves the device and make it opt-in. Add export and delete-all-data.
+- Accessibility: large tap targets, readable type, works one-handed on a phone, respects reduced motion, supports dark mode.
+
+Build order: Parking Lot and Worry Window session first, then Solvable-or-hypothetical and Thought Record, then Body First and Defusion, then Night Dump, Coping Card, and Progress. After each tool, run the app, check it on a mobile viewport, and fix errors before moving on.
+
+When you are done, give me: what you built, how to test each tool in under a minute, anything you could not do and why, and the exact steps to deploy this build.</pre>
+    </details>
+  </section>
+
   <!-- GROUP PRACTICE / OWNERSHIP ARC -->
   <section class="panel" aria-label="Group practice goals" data-views="grouppractice grouppractice-main grouppractice-tasky">
     <div data-views="grouppractice">
@@ -883,6 +974,14 @@ function seedQuests(){return [
   q("s5","File GA supervision contract","Side","Practice",30),
   q("s6","Credential directly with UnitedHealthcare","Side","Practice",40),
   q("s7","Decide on asynchronous teaching before Capella Jan 7 deadline","Side","Practice",25),
+  q("fn1","Fraid Not: check name clearance (USPTO + app stores)","Side","Practice",25,false,"Launch chain step 1 of 8. Search the name and close variants; pivot before branding if there is a conflict."),
+  q("fn2","Fraid Not: secure domain + social handles","Side","Practice",15,false,"Launch chain step 2 of 8. Same name everywhere a worried person might search."),
+  q("fn3","Fraid Not: add privacy policy, terms, not-therapy disclaimer + crisis resources","Side","Practice",25,false,"Launch chain step 3 of 8. Crisis resources reachable in two taps from anywhere."),
+  q("fn4","Fraid Not: build worry tools v2 in Replit (prompt provided)","Side","Practice",40,false,"Launch chain step 4 of 8. The copy-ready Replit prompt lives in the Fraid Not launch panel."),
+  q("fn5","Fraid Not: beta test with 10 people, fix top issues","Side","Practice",40,false,"Launch chain step 5 of 8. Watch where they stall; fix the top issues only."),
+  q("fn6","Fraid Not: app store listing (screenshots, description, pricing)","Side","Practice",30,false,"Launch chain step 6 of 8. Screenshots that show the relief: park it, window it, let it go."),
+  q("fn7","Fraid Not: submit for review (Apple + Google)","Side","Practice",25,false,"Launch chain step 7 of 8. Make the disclaimer and crisis resources easy for a reviewer to find."),
+  q("fn8","Fraid Not: launch post + tell your list","Side","Practice",30,false,"Launch chain step 8 of 8. Announce it where your people already are; ask early users for honest reviews."),
   q("m1","First associate hire","Main","Practice",200),
   q("m3","Set up group shell (entity, Type 2 NPI, malpractice)","Main","Practice",50),
   q("m4","Direct group contracts with Aetna and Cigna","Main","Practice",50),
@@ -910,7 +1009,8 @@ function seedQuests(){return [
   q("t19","Tasky: Decide support staff model","Tasky","Practice",25),
   q("t20","Tasky: Set up metrics tracking","Tasky","Practice",25),
   q("b1","Defeat the Georgia license renewal","Boss Fight","Practice",100,true,"Boss attack: paperwork pile-up. Counter: submitted December 12. The gate held."),
-  q("b2","Answer Derek about MSCP timing","Boss Fight","Practice",50,true,"Boss attack: the deferral decision. Counter: Fall 2027, answered plainly. The gate held.")
+  q("b2","Answer Derek about MSCP timing","Boss Fight","Practice",50,true,"Boss attack: the deferral decision. Counter: Fall 2027, answered plainly. The gate held."),
+  q("b3","Ship Fraid Not to the app stores","Boss Fight","Practice",150,false,"Boss attack: the launch gauntlet (clearance, build, beta, review). Counter: the 8-step chain. Clears when Fraid Not is live on Apple and Google.")
 ];}
 var MARKET = [
   {id:"mk1",name:"Acai bowl run",cost:30},
@@ -2057,6 +2157,25 @@ if(state.timer.running&&state.timer.endAt){
   if(state.timer.remaining<=0){ setTimeout(finishTimer,300); }
   else startTick();
 }
+
+/* ---------- Fraid Not: copy the Replit prompt ---------- */
+$("copyPromptBtn").addEventListener("click",function(){
+  var text=$("replitPrompt").textContent.trim();
+  function fallback(){
+    var box=document.querySelector(".prompt-box");
+    if(box) box.open=true;
+    var range=document.createRange();
+    range.selectNodeContents($("replitPrompt"));
+    var sel=window.getSelection();
+    sel.removeAllRanges(); sel.addRange(range);
+    toast("Prompt selected. Copy it and paste into Replit Agent.");
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      toast("Replit prompt copied. Paste it into Replit Agent.");
+    },fallback);
+  }else fallback();
+});
 
 /* ---------- Reset ---------- */
 var resetArmed=false, resetTimer=null;
