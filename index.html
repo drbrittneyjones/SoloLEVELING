@@ -121,6 +121,7 @@
   .quest.done{opacity:.62;border-color:#14532d}
   .quest .qtitle{font-size:18.5px;font-weight:700;line-height:1.35;margin:8px 0 4px}
   .quest.done .qtitle{text-decoration:line-through;text-decoration-color:var(--green)}
+  .quest .qnote{color:var(--muted);font-size:14.5px;line-height:1.45;margin-top:2px}
   .qmeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .reward{font-family:ui-monospace,Menlo,monospace;color:var(--gold);font-size:13px}
   .qactions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -621,7 +622,7 @@
 "use strict";
 var KEY = "solo-leveling-system-v1";
 
-function q(id,title,type,stat,xp,done){return{id:id,title:title,type:type,stat:stat,xp:xp,done:!!done,doneDate:done?"seed":null,custom:false};}
+function q(id,title,type,stat,xp,done,note){return{id:id,title:title,type:type,stat:stat,xp:xp,done:!!done,doneDate:done?"seed":null,custom:false,note:note||null};}
 function seedQuests(){return [
   q("d1","Complete a full session day","Daily","Practice",20),
   q("d2","Choose fruit","Daily","Body",5),
@@ -645,6 +646,7 @@ function seedQuests(){return [
   q("m4","Direct group contracts with Aetna and Cigna","Main","Practice",50),
   q("m5","Recruit first LAPC associate","Main","Practice",75),
   q("m6","Pick one passive income product and ship first version","Main","Practice",75),
+  q("m7","Fit into a size XS","Main","Body",200,false,"May 2026: XL or more; now about a medium (athletic clothes with stretch)"),
   q("t1","Tasky: Decide group practice name and brand","Tasky","Practice",25),
   q("t2","Tasky: Write the business plan","Tasky","Practice",40),
   q("t3","Tasky: Decide location model","Tasky","Practice",25),
@@ -750,7 +752,32 @@ function save(){
     localStorage.setItem(KEY,lastWritten);
   }catch(e){}
 }
+/* Merge any seed quests added since this state was saved (by id), in seed
+   order, so new quests appear for existing progress without resetting
+   level, XP, coins, or cleared quests. Also backfills a missing note. */
+function mergeSeedQuests(s){
+  if(!s||!Array.isArray(s.quests)) return false;
+  var changed=false, seeds=seedQuests();
+  seeds.forEach(function(seed,idx){
+    var existing=null;
+    s.quests.forEach(function(x){if(x.id===seed.id) existing=x;});
+    if(existing){
+      if(seed.note&&existing.note!==seed.note){existing.note=seed.note;changed=true;}
+      return;
+    }
+    var insertAt=s.quests.length;
+    for(var j=idx+1;j<seeds.length;j++){
+      var pos=-1;
+      s.quests.forEach(function(x,i){if(x.id===seeds[j].id) pos=i;});
+      if(pos!==-1){insertAt=pos;break;}
+    }
+    s.quests.splice(insertAt,0,seed);
+    changed=true;
+  });
+  return changed;
+}
 var state=load();
+if(mergeSeedQuests(state)) save();
 
 /* Graph history: older saved states have none, so seed today with the
    progress already banked rather than starting the charts from zero. */
@@ -868,6 +895,7 @@ function questCard(x){
     '<span class="tag '+statClass+'">'+esc(x.stat)+'</span>'+
     '<span class="reward">+'+x.xp+' XP · +'+x.xp+' coins</span></div>'+
     '<div class="qtitle">'+esc(x.title)+'</div>'+
+    (x.note?'<div class="qnote">'+esc(x.note)+'</div>':'')+
     '<div class="qactions">'+actions+'</div></article>';
 }
 function renderQuests(){
@@ -1395,6 +1423,7 @@ function applyExternal(raw){
   try{parsed=JSON.parse(raw);}catch(e){return;}
   if(!parsed||!parsed.quests||!parsed.timer) return;
   state=parsed; memoryFallback=state; lastWritten=raw;
+  if(mergeSeedQuests(state)) save();
   if(state.timer.running&&state.timer.endAt){
     state.timer.remaining=Math.max(0,(state.timer.endAt-Date.now())/1000);
     if(state.timer.remaining<=0) setTimeout(finishTimer,300);
