@@ -1098,8 +1098,7 @@ function seedQuests(){return [
 var MARKET = [
   {id:"mk1",name:"Acai bowl run",cost:30},
   {id:"mk2",name:"Fresh fruit haul",cost:20},
-  {id:"mk3",name:"Spend up to $10 in Astro Arena",cost:75},
-  {id:"mk5",name:"Weekend getaway with Christopher",cost:500}
+  {id:"mk3",name:"Spend up to $10 in Astro Arena",cost:75}
 ];
 function seedState(){
   var history={};
@@ -1344,6 +1343,29 @@ function renameAstroArenaReward(st){
   return changed;
 }
 if(renameAstroArenaReward(state)) save();
+/* Dec 13, 2026: "Weekend getaway with Christopher" removed from the
+   Marketplace. Not replaced. This also clears any saved claim/log
+   mention from an existing state; coins, XP, and every other reward
+   are untouched. */
+function pruneWeekendGetawayReward(st){
+  var changed=false;
+  if(Array.isArray(st.claims)){
+    var beforeClaims=st.claims.length;
+    st.claims=st.claims.filter(function(c){
+      return !(c&&(c.id==="mk5"||c.name==="Weekend getaway with Christopher"));
+    });
+    if(st.claims.length!==beforeClaims) changed=true;
+  }
+  if(Array.isArray(st.log)){
+    var beforeLog=st.log.length;
+    st.log=st.log.filter(function(l){
+      return !(l&&typeof l.msg==="string"&&l.msg.indexOf("Weekend getaway with Christopher")!==-1);
+    });
+    if(st.log.length!==beforeLog) changed=true;
+  }
+  return changed;
+}
+if(pruneWeekendGetawayReward(state)) save();
 function historyEntry(key){
   if(!state.history[key]) state.history[key]={xp:0,focus:0,body:0,practice:0,spirit:0,exercise:0};
   return state.history[key];
