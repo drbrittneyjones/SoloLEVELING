@@ -19,7 +19,9 @@
    marketplace, radar (STATISTICS radar map), heatmap (12-week activity
    calendar), journey (quest journey map), fraidnot (Fraid Not launch
    steps + Replit prompt). No parameter (or an unknown
-   one) = full System. All views
+   one) = full System, organized as an accordion menu (Status open,
+   every other section a tappable header that expands in place);
+   the ?view= embeds keep their single-section layout. All views
    share the same localStorage state on this origin and sync live via
    storage events, so completing a quest anywhere banks XP/coins everywhere. */
 (function(){
@@ -400,20 +402,82 @@
   .journey-node.next .node-ring{filter:drop-shadow(0 0 8px rgba(255,211,77,.9));animation:nodePulseGold 1.8s ease-in-out infinite}
   @keyframes nodePulseGold{0%,100%{filter:drop-shadow(0 0 4px rgba(255,211,77,.6))}50%{filter:drop-shadow(0 0 14px rgba(255,211,77,1))}}
   @media (prefers-reduced-motion:reduce){.radar-poly,.radar-scan,.radar-scan2,.banner::after,.panel::before,.quest.boss,.quest.boss::before,.bar>i::after,.level-ring,.portrait .aura,.companion-img,.heat-cell.lvl4,.journey-flow,.journey-node .node-ring{animation:none}body::before{animation:none}}
-  /* Fraid Not launch chain + Replit prompt */
-  .launch-steps{list-style:none;margin:14px 0 0;padding:0;counter-reset:launch}
-  .launch-steps li{position:relative;border:1px solid var(--line);margin-bottom:9px;padding:12px 14px 12px 58px;
+  /* Accordion menus: the whole System in the full view, and the Fraid Not
+     launch steps inside their panel. Headers are tappable rows with the
+     expand chevron inline beside the title; panels expand in place. */
+  .acc-panel,.sys-acc-panel{display:grid;grid-template-rows:0fr;visibility:hidden;
+    transition:grid-template-rows .42s cubic-bezier(.22,.8,.28,1),visibility 0s linear .42s}
+  .is-open>.acc-panel,.is-open>.sys-acc-panel{grid-template-rows:1fr;visibility:visible;
+    transition:grid-template-rows .42s cubic-bezier(.22,.8,.28,1),visibility 0s}
+  .acc-panel-inner,.sys-acc-inner{min-height:0;overflow:hidden}
+  .acc-chev,.sys-acc-chev{flex:0 0 auto;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--line2);border-radius:50%;color:var(--cyan);font-size:17px;line-height:1;
+    background:rgba(124,58,237,.14);box-shadow:0 0 12px rgba(124,58,237,.35);
+    transition:transform .35s ease,background .2s ease,color .2s ease}
+  .is-open>.acc-heading .acc-chev,.is-open>.sys-acc-heading .sys-acc-chev{transform:rotate(180deg);
+    background:var(--grad);color:#fff}
+  .acc-btn:focus-visible,.sys-acc-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){
+    .acc-panel,.sys-acc-panel,.is-open>.acc-panel,.is-open>.sys-acc-panel,
+    .acc-chev,.sys-acc-chev,.sys-acc-heading,.acc-panel-inner,.sys-acc-inner{transition:none}}
+  /* Whole-System accordion (full view only; ?view= embeds stay as they are) */
+  .sys-accordion{display:flex;flex-direction:column;gap:12px}
+  .sys-acc-item{padding:14px 18px}
+  .sys-acc-heading{margin:0;border-bottom:1px solid transparent;padding-bottom:0;
+    transition:padding-bottom .42s ease,border-color .42s ease}
+  .sys-acc-item.is-open>.sys-acc-heading{padding-bottom:12px;border-bottom-color:var(--line)}
+  .sys-acc-btn{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:4px 2px;
+    background:none;border:0;color:var(--text);text-align:left;cursor:pointer}
+  .sys-acc-num{flex:0 0 auto;font-family:"Orbitron",sans-serif;font-weight:900;font-size:17px;
+    color:var(--violet);text-shadow:0 0 12px rgba(139,92,246,.8);min-width:30px}
+  .sys-acc-item[data-accent="green"] .sys-acc-num{color:var(--green);text-shadow:0 0 12px rgba(57,232,140,.7)}
+  .sys-acc-item[data-accent="rose"] .sys-acc-num{color:var(--rose);text-shadow:0 0 12px rgba(251,113,133,.7)}
+  .sys-acc-item[data-accent="gold"] .sys-acc-num{color:var(--gold);text-shadow:0 0 12px rgba(255,211,77,.65)}
+  .sys-acc-item[data-accent="red"] .sys-acc-num{color:var(--red);text-shadow:0 0 12px rgba(255,93,115,.8)}
+  .sys-acc-titles{flex:1 1 auto;min-width:0}
+  .sys-acc-kicker{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;
+    letter-spacing:.28em;color:var(--cyan-dim);text-transform:uppercase}
+  .sys-acc-title{display:block;margin-top:2px;font-family:"Orbitron","Rajdhani",sans-serif;font-weight:800;
+    font-size:clamp(19px,5.4vw,25px);letter-spacing:.05em;line-height:1.12;text-transform:uppercase;
+    background:linear-gradient(92deg,#e9d5ff,#93c5fd 55%,#c4b5fd);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 10px rgba(139,92,246,.5))}
+  .sys-acc-meta{flex:0 0 auto}
+  @media(max-width:560px){.sys-acc-item{padding:12px 13px}.sys-acc-btn{gap:10px}
+    .sys-acc-num{min-width:24px;font-size:15px}.sys-acc-meta{display:none}}
+  .sys-acc-inner{padding-top:0;transition:padding-top .42s ease}
+  .sys-acc-item.is-open .sys-acc-inner{padding-top:16px}
+  /* The accordion header carries the section title, so the panel's own
+     banner steps aside in the full view (its tag moves into the header).
+     The Add-a-Quest banner stays: it labels that sub-form. */
+  .sys-acc-inner .banner{display:none}
+  .sys-acc-inner .keep-banner .banner{display:block}
+  .sys-acc-inner .energy-block{margin-top:0}
+  /* Group Practice joins the full accordion now, so un-hide its parts. */
+  html.acc-full .sys-acc-inner [data-views~="grouppractice"]{display:block}
+  html.acc-full .sys-acc-inner .gp-summary{display:grid;margin-top:0}
+  /* Fraid Not launch chain accordion + Replit prompt */
+  .launch-accordion{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+  .launch-item{border:1px solid var(--line);
     background:linear-gradient(155deg,rgba(38,22,84,.42),rgba(5,3,16,.82) 60%);
     clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
-  .launch-steps li::before{counter-increment:launch;content:counter(launch,decimal-leading-zero);
-    position:absolute;left:13px;top:12px;font-family:"Orbitron",sans-serif;font-weight:900;font-size:19px;
+  .launch-item.boss-step{border-color:rgba(255,93,115,.65);
+    background:linear-gradient(155deg,rgba(88,12,32,.55),rgba(16,4,14,.92) 62%);
+    animation:bossGlow 2.4s ease-in-out infinite}
+  .acc-heading{margin:0}
+  .acc-btn{display:flex;align-items:center;gap:13px;width:100%;min-height:56px;padding:10px 14px;
+    background:none;border:0;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+  .acc-num{flex:0 0 auto;font-family:"Orbitron",sans-serif;font-weight:900;font-size:19px;min-width:32px;
     color:var(--violet);text-shadow:0 0 12px rgba(139,92,246,.8)}
-  .launch-steps li.boss-step{border-color:rgba(255,93,115,.65);
-    background:linear-gradient(155deg,rgba(88,12,32,.55),rgba(16,4,14,.92) 62%)}
-  .launch-steps li.boss-step::before{content:"⚔";color:var(--red);text-shadow:0 0 12px rgba(255,93,115,.85)}
-  .launch-steps .ls-title{font-weight:700;font-size:17.5px;line-height:1.35}
-  .launch-steps .ls-note{color:var(--muted);font-size:14.5px;line-height:1.5;margin-top:2px}
-  .launch-steps .reward{float:right;margin:2px 0 6px 10px}
+  .boss-step .acc-num{color:var(--red);text-shadow:0 0 12px rgba(255,93,115,.85)}
+  .acc-title{flex:1 1 auto;min-width:0;font-weight:700;font-size:17.5px;line-height:1.35}
+  .launch-item .reward{flex:0 0 auto}
+  .launch-item .acc-panel-inner{padding:0 14px 0 59px;transition:padding-bottom .42s ease}
+  .launch-item.is-open .acc-panel-inner{padding-bottom:14px}
+  @media(max-width:560px){.launch-item .acc-panel-inner{padding-left:14px}
+    .acc-btn{gap:10px;padding:10px 11px}.acc-num{min-width:26px;font-size:17px}}
+  .launch-item .ls-note{color:var(--muted);font-size:14.5px;line-height:1.55;margin:0}
+  @media (prefers-reduced-motion:reduce){.launch-item.boss-step{animation:none}}
   .prompt-box{border:1px solid var(--line);background:rgba(5,3,16,.85);margin-top:12px;padding:14px}
   .prompt-box summary{cursor:pointer;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;
     letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);min-height:28px}
@@ -495,8 +559,9 @@
   html:is([data-view^="grouppractice-"]) .gp-summary{margin-top:0}
   html[data-view="quests-weekly"] form .field{margin-bottom:8px}
   html:is([data-view^="graphs-"]) .charts-grid{margin-top:0!important}
-  /* The group-practice area is an embed of its own; the full System keeps
-     those quests in the Quest Log, so don't duplicate them there. */
+  /* Without the accordion transform, the full System keeps group-practice
+     quests in the Quest Log only. The accordion builder un-hides the
+     Group Practice section inside its own accordion item (see acc-full). */
   html[data-view="full"] [data-views~="grouppractice"]{display:none}
   html:not([data-view="full"]) body{padding:8px 8px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   html:not([data-view="full"]) .wrap{gap:12px}
@@ -749,26 +814,44 @@
       <span class="tag practice">380 XP chain</span>
     </div></div>
     <div class="sub">The worry-window app, from name check to live in the stores. Each step is also a Side quest in the Quest Log (+ Practice), so clearing it there banks the XP and coins. The boss clears when Fraid Not is live on both stores.</div>
-    <ol class="launch-steps">
-      <li><span class="reward">+25 XP</span><div class="ls-title">Check name clearance</div>
-        <div class="ls-note">Search USPTO trademarks and both app stores for "Fraid Not" and close variants. If there is a conflict, pivot the name before building a brand on it.</div></li>
-      <li><span class="reward">+15 XP</span><div class="ls-title">Secure domain + social handles</div>
-        <div class="ls-note">Grab the domain and the same handle everywhere (Instagram, TikTok, X) so the name is yours in every place a worried person might search.</div></li>
-      <li><span class="reward">+25 XP</span><div class="ls-title">Privacy, terms, disclaimer, crisis resources</div>
-        <div class="ls-note">Privacy policy, terms, a plain not-therapy disclaimer, and crisis resources (988 in the US) reachable in two taps from anywhere in the app.</div></li>
-      <li><span class="reward">+40 XP</span><div class="ls-title">Build worry tools v2 in Replit</div>
-        <div class="ls-note">Paste the prompt below into Replit Agent. It adds a full worry toolkit around the worry window: parking lot, thought records, defusion, body-first calming, night dump, coping card.</div></li>
-      <li><span class="reward">+40 XP</span><div class="ls-title">Beta test with 10 people</div>
-        <div class="ls-note">Watch where they stall or get confused, then fix the top issues only. Ten real users beat a hundred imagined ones.</div></li>
-      <li><span class="reward">+30 XP</span><div class="ls-title">App store listing</div>
-        <div class="ls-note">Screenshots that show the relief (park it, window it, let it go), a description in plain language, keywords, and pricing.</div></li>
-      <li><span class="reward">+25 XP</span><div class="ls-title">Submit for review (Apple + Google)</div>
-        <div class="ls-note">Send both builds in. Health-adjacent apps get extra questions, so have the disclaimer and crisis resources easy for a reviewer to find.</div></li>
-      <li><span class="reward">+30 XP</span><div class="ls-title">Launch post + tell your list</div>
-        <div class="ls-note">Announce it where your people already are, and ask early users for honest reviews. First reviews carry the listing.</div></li>
-      <li class="boss-step"><span class="reward">+150 XP</span><div class="ls-title">Boss Fight: Ship Fraid Not to the app stores</div>
-        <div class="ls-note">Clears when Fraid Not is live on Apple and Google. A product that earns while you rest: that is the Ownership Arc working.</div></li>
-    </ol>
+    <div class="launch-accordion" id="launchAccordion">
+      <div class="launch-item acc-item is-open">
+        <h3 class="acc-heading"><button type="button" class="acc-btn" id="fn-step-1-btn" aria-expanded="true" aria-controls="fn-step-1-panel"><span class="acc-num" aria-hidden="true">01</span><span class="acc-title">Check name clearance</span><span class="reward">+25 XP</span><span class="acc-chev" aria-hidden="true">▾</span></button></h3>
+        <div class="acc-panel" id="fn-step-1-panel" role="region" aria-labelledby="fn-step-1-btn"><div class="acc-panel-inner"><p class="ls-note">Search USPTO trademarks and both app stores for "Fraid Not" and close variants. If there is a conflict, pivot the name before building a brand on it.</p></div></div>
+      </div>
+      <div class="launch-item acc-item">
+        <h3 class="acc-heading"><button type="button" class="acc-btn" id="fn-step-2-btn" aria-expanded="false" aria-controls="fn-step-2-panel"><span class="acc-num" aria-hidden="true">02</span><span class="acc-title">Secure domain + social handles</span><span class="reward">+15 XP</span><span class="acc-chev" aria-hidden="true">▾</span></button></h3>
+        <div class="acc-panel" id="fn-step-2-panel" role="region" aria-labelledby="fn-step-2-btn" aria-hidden="true"><div class="acc-panel-inner"><p class="ls-note">Grab the domain and the same handle everywhere (Instagram, TikTok, X) so the name is yours in every place a worried person might search.</p></div></div>
+      </div>
+      <div class="launch-item acc-item">
+        <h3 class="acc-heading"><button type="button" class="acc-btn" id="fn-step-3-btn" aria-expanded="false" aria-controls="fn-step-3-panel"><span class="acc-num" aria-hidden="true">03</span><span class="acc-title">Privacy, terms, disclaimer, crisis resources</span><span class="reward">+25 XP</span><span class="acc-chev" aria-hidden="true">▾</span></button></h3>
+        <div class="acc-panel" id="fn-step-3-panel" role="region" aria-labelledby="fn-step-3-btn" aria-hidden="true"><div class="acc-panel-inner"><p class="ls-note">Privacy policy, terms, a plain not-therapy disclaimer, and crisis resources (988 in the US) reachable in two taps from anywhere in the app.</p></div></div>
+      </div>
+      <div class="launch-item acc-item">
+        <h3 class="acc-heading"><button type="button" class="acc-btn" id="fn-step-4-btn" aria-expanded="false" aria-controls="fn-step-4-panel"><span class="acc-num" aria-hidden="true">04</span><span class="acc-title">Build worry tools v2 in Replit</span><span class="reward">+40 XP</span><span class="acc-chev" aria-hidden="true">▾</span></button></h3>
+        <div class="acc-panel" id="fn-step-4-panel" role="region" aria-labelledby="fn-step-4-btn" aria-hidden="true"><div class="acc-panel-inner"><p class="ls-note">Paste the prompt below into Replit Agent. It adds a full worry toolkit around the worry window: parking lot, thought records, defusion, body-first calming, night dump, coping card.</p></div></div>
+      </div>
+      <div class="launch-item acc-item">
+        <h3 class="acc-heading"><button type="button" class="acc-btn" id="fn-step-5-btn" aria-expanded="false" aria-controls="fn-step-5-panel"><span class="acc-num" aria-hidden="true">05</span><span class="acc-title">Beta test with 10 people</span><span class="reward">+40 XP</span><span class="acc-chev" aria-hidden="true">▾</span></button></h3>
+        <div class="acc-panel" id="fn-step-5-panel" role="region" aria-labelledby="fn-step-5-btn" aria-hidden="true"><div class="acc-panel-inner"><p class="ls-note">Watch where they stall or get confused, then fix the top issues only. Ten real users beat a hundred imagined ones.</p></div></div>
+      </div>
+      <div class="launch-item acc-item">
+        <h3 class="acc-heading"><button type="button" class="acc-btn" id="fn-step-6-btn" aria-expanded="false" aria-controls="fn-step-6-panel"><span class="acc-num" aria-hidden="true">06</span><span class="acc-title">App store listing</span><span class="reward">+30 XP</span><span class="acc-chev" aria-hidden="true">▾</span></button></h3>
+        <div class="acc-panel" id="fn-step-6-panel" role="region" aria-labelledby="fn-step-6-btn" aria-hidden="true"><div class="acc-panel-inner"><p class="ls-note">Screenshots that show the relief (park it, window it, let it go), a description in plain language, keywords, and pricing.</p></div></div>
+      </div>
+      <div class="launch-item acc-item">
+        <h3 class="acc-heading"><button type="button" class="acc-btn" id="fn-step-7-btn" aria-expanded="false" aria-controls="fn-step-7-panel"><span class="acc-num" aria-hidden="true">07</span><span class="acc-title">Submit for review (Apple + Google)</span><span class="reward">+25 XP</span><span class="acc-chev" aria-hidden="true">▾</span></button></h3>
+        <div class="acc-panel" id="fn-step-7-panel" role="region" aria-labelledby="fn-step-7-btn" aria-hidden="true"><div class="acc-panel-inner"><p class="ls-note">Send both builds in. Health-adjacent apps get extra questions, so have the disclaimer and crisis resources easy for a reviewer to find.</p></div></div>
+      </div>
+      <div class="launch-item acc-item">
+        <h3 class="acc-heading"><button type="button" class="acc-btn" id="fn-step-8-btn" aria-expanded="false" aria-controls="fn-step-8-panel"><span class="acc-num" aria-hidden="true">08</span><span class="acc-title">Launch post + tell your list</span><span class="reward">+30 XP</span><span class="acc-chev" aria-hidden="true">▾</span></button></h3>
+        <div class="acc-panel" id="fn-step-8-panel" role="region" aria-labelledby="fn-step-8-btn" aria-hidden="true"><div class="acc-panel-inner"><p class="ls-note">Announce it where your people already are, and ask early users for honest reviews. First reviews carry the listing.</p></div></div>
+      </div>
+      <div class="launch-item acc-item boss-step">
+        <h3 class="acc-heading"><button type="button" class="acc-btn" id="fn-step-9-btn" aria-expanded="false" aria-controls="fn-step-9-panel"><span class="acc-num" aria-hidden="true">⚔</span><span class="acc-title">Boss Fight: Ship Fraid Not to the app stores</span><span class="reward">+150 XP</span><span class="acc-chev" aria-hidden="true">▾</span></button></h3>
+        <div class="acc-panel" id="fn-step-9-panel" role="region" aria-labelledby="fn-step-9-btn" aria-hidden="true"><div class="acc-panel-inner"><p class="ls-note">Clears when Fraid Not is live on Apple and Google. A product that earns while you rest: that is the Ownership Arc working.</p></div></div>
+      </div>
+    </div>
 
     <div class="group-title"><h3>Replit Prompt · Worry Tools v2</h3><span class="mono" style="color:var(--muted)">COPY · PASTE · BUILD</span></div>
     <div class="sub">One tap copies the whole prompt. Paste it into Replit Agent inside your Fraid Not project.</div>
@@ -1335,10 +1418,62 @@ function questCard(x){
     segbar(x.done?100:0,statClass==="body"?"":(statClass==="spirit"?"rose":"violet"))+
     '<div class="qactions">'+actions+'</div></article>';
 }
+/* One quest group slice, cleared included (with Undo), as the small
+   quest embeds show it. Used by the full-view accordion sections. */
+function questSliceHtml(groups){
+  var html="";
+  groups.forEach(function(g){
+    var items=state.quests.filter(function(x){return x.type===g;});
+    if(!items.length) return;
+    var doneCount=items.filter(function(x){return x.done;}).length;
+    html+='<div class="group-title"><h3>'+GROUP_LABEL[g]+'</h3><span class="mono" style="color:var(--muted)">'+doneCount+' / '+items.length+' cleared</span></div>';
+    html+=items.map(questCard).join("");
+  });
+  return html;
+}
 function renderQuests(){
-  var list=$("questList"), html="";
   var active=state.quests.filter(function(x){return !x.done;}).length;
   $("activeCount").textContent=active+" active";
+  /* Full view: the Quest Log lives in three accordion sections (Daily,
+     Weekly & Side, Main/Tasky/Boss with the filters). The ?view= embeds
+     keep the single-list rendering below, untouched. */
+  var dailyList=document.getElementById("questListDaily");
+  if(VIEW==="full"&&dailyList){
+    /* The count tag sits in the Daily Quests accordion header here, so it
+       counts dailies, not the whole board. */
+    var dailies=state.quests.filter(function(x){return x.type==="Daily";});
+    $("activeCount").textContent=
+      dailies.filter(function(x){return x.done;}).length+" / "+dailies.length+" cleared";
+    dailyList.innerHTML=questSliceHtml(["Daily"])||
+      '<div class="empty">No daily quests on the board right now.</div>';
+    bindQuestActions(dailyList);
+    var weeklyList=$("questListWeekly");
+    weeklyList.innerHTML=questSliceHtml(["Weekly","Side"])||
+      '<div class="empty">No weekly or side quests on the board right now.</div>';
+    bindQuestActions(weeklyList);
+    var mainBoss=$("questListMainBoss"), mbHtml="";
+    if(activeFilter==="Cleared"){
+      var clearedAll=state.quests.filter(function(x){return x.done;});
+      mbHtml+='<div class="group-title"><h3>Cleared</h3><span class="mono" style="color:var(--muted)">'+clearedAll.length+'</span></div>';
+      mbHtml+=clearedAll.length?clearedAll.map(questCard).join(""):'<div class="empty">Nothing cleared yet. Your first clear is waiting.</div>';
+    }else{
+      ["Main","Tasky","Boss Fight"].forEach(function(g){
+        if(activeFilter!=="All"&&activeFilter!==g) return;
+        var items=state.quests.filter(function(x){return x.type===g;});
+        if(activeFilter==="All") items=items.filter(function(x){return !x.done;});
+        if(!items.length) return;
+        var doneCount=state.quests.filter(function(x){return x.type===g&&x.done;}).length;
+        var total=state.quests.filter(function(x){return x.type===g;}).length;
+        mbHtml+='<div class="group-title"><h3>'+GROUP_LABEL[g]+'</h3><span class="mono" style="color:var(--muted)">'+doneCount+' / '+total+' cleared</span></div>';
+        mbHtml+=items.map(questCard).join("");
+      });
+      if(!mbHtml) mbHtml='<div class="empty">All clear in this category. The System is pleased.</div>';
+    }
+    mainBoss.innerHTML=mbHtml;
+    bindQuestActions(mainBoss);
+    return;
+  }
+  var list=$("questList"), html="";
   /* Small quest embeds show only their slice, cleared included so the
      day's/week's progress (and Undo) stays visible in the short block. */
   var slice=VIEW==="quests-daily"?["Daily"]:
@@ -2177,6 +2312,172 @@ $("copyPromptBtn").addEventListener("click",function(){
   }else fallback();
 });
 
+/* ---------- Accordions ----------
+   Fraid Not steps: one open at a time, first step open by default, in
+   every view that shows the launch panel.
+   Full System: every section becomes an accordion item with a tappable
+   header (chevron inline beside the title) expanding in place. Status
+   starts open, the rest collapsed, so the dashboard opens compact.
+   The ?view= embeds are untouched: this transform only runs in full. */
+function setAccOpen(item,btn,panel,open){
+  item.classList.toggle("is-open",open);
+  btn.setAttribute("aria-expanded",open?"true":"false");
+  if(open) panel.removeAttribute("aria-hidden");
+  else panel.setAttribute("aria-hidden","true");
+  panel.inert=!open;
+}
+function initLaunchAccordion(){
+  var root=$("launchAccordion");
+  if(!root) return;
+  var items=Array.prototype.slice.call(root.querySelectorAll(".launch-item"));
+  items.forEach(function(item){
+    var btn=item.querySelector(".acc-btn"), panel=item.querySelector(".acc-panel");
+    setAccOpen(item,btn,panel,item.classList.contains("is-open"));
+    btn.addEventListener("click",function(){
+      var wasOpen=item.classList.contains("is-open");
+      items.forEach(function(other){
+        setAccOpen(other,other.querySelector(".acc-btn"),
+          other.querySelector(".acc-panel"),false);
+      });
+      if(!wasOpen) setAccOpen(item,btn,panel,true);
+    });
+  });
+}
+function buildSystemAccordion(){
+  if(VIEW!=="full") return;
+  var wrap=document.querySelector(".wrap");
+  if(!wrap) return;
+  function section(label){
+    return wrap.querySelector('section[aria-label="'+label+'"]');
+  }
+  var statusPanel=section("Status profile"),
+      graphsPanel=section("Progress graphs"),
+      radarPanel=section("Statistics radar map"),
+      heatPanel=section("Activity heatmap calendar"),
+      journeyPanel=section("Quest journey map"),
+      questPanel=section("Quest log"),
+      fraidPanel=section("Fraid Not launch steps and Replit prompt"),
+      gpPanel=section("Group practice goals"),
+      timerPanel=section("Focus timer"),
+      companionPanel=section("Companion bond"),
+      marketPanel=section("Marketplace"),
+      addPanel=section("Add a quest"),
+      rulesPanel=section("House rules and activity");
+  if(!statusPanel||!questPanel||!fraidPanel) return;
+  document.documentElement.classList.add("acc-full");
+  function kids(panel){return Array.prototype.slice.call(panel.childNodes);}
+  function takeTag(panel){
+    var t=panel?panel.querySelector(".banner .tag"):null;
+    return t||null;
+  }
+  var statusCore=statusPanel.querySelector('[data-views="status"]');
+  var energyBlock=statusPanel.querySelector(".energy-block");
+  var questIntro=questPanel.querySelector('[data-views="quests"]');
+  var filtersEl=$("filters");
+  /* The Quest Log splits into Daily / Weekly & Side / Main-Tasky-Boss
+     accordion sections; renderQuests fills these containers in full. */
+  function qlist(id){var d=document.createElement("div");d.id=id;return d;}
+  var dailyList=qlist("questListDaily"), weeklyList=qlist("questListWeekly");
+  var mainBossList=$("questList");
+  mainBossList.id="questListMainBoss";
+  FILTERS=["All","Main","Tasky","Boss Fight","Cleared"];
+  var addWrap=document.createElement("div");
+  addWrap.className="keep-banner";
+  addWrap.style.marginTop="22px";
+  kids(addPanel).forEach(function(n){addWrap.appendChild(n);});
+  var items=[
+    {id:"status",title:"Status Profile",kicker:"// System.OS · Player",
+     meta:takeTag(statusPanel),nodes:[statusCore],open:true},
+    {id:"energy",title:"Daily Energy",kicker:"// Rest Restores HP",accent:"rose",
+     nodes:[energyBlock]},
+    {id:"graphs",title:"Progress Graphs",kicker:"// XP · Exercise · Progress",
+     nodes:kids(graphsPanel)},
+    {id:"radar",title:"Statistics Radar",kicker:"// Statistics",
+     nodes:kids(radarPanel)},
+    {id:"heatmap",title:"Activity Heatmap",kicker:"// Activity Map",accent:"green",
+     nodes:kids(heatPanel)},
+    {id:"journey",title:"Journey Map",kicker:"// Ownership Arc",
+     nodes:kids(journeyPanel)},
+    {id:"daily",title:"Daily Quests",kicker:"// Training Ground",accent:"green",
+     meta:takeTag(questPanel),nodes:[questIntro,dailyList]},
+    {id:"weekly",title:"Weekly Quests",kicker:"// Weekly & Side Quests",
+     nodes:[weeklyList,addWrap]},
+    {id:"grouppractice",title:"Group Practice",kicker:"// Main, Side & Tasky",
+     meta:takeTag(gpPanel),nodes:kids(gpPanel)},
+    {id:"mainboss",title:"Main Quests & Boss Fights",kicker:"// Quest Log · Filters",
+     accent:"red",nodes:[filtersEl,mainBossList]},
+    {id:"fraidnot",title:"Fraid Not Launch",kicker:"// Passive Income Gate",
+     meta:takeTag(fraidPanel),nodes:kids(fraidPanel)},
+    {id:"timer",title:"Focus Timer",kicker:"// Focus Protocol",accent:"gold",
+     cls:"timer-wrap",nodes:kids(timerPanel)},
+    {id:"companion",title:"Companion",kicker:"// Companion Bond",accent:"green",
+     nodes:kids(companionPanel)},
+    {id:"marketplace",title:"Marketplace",kicker:"// Reward Exchange",accent:"gold",
+     meta:takeTag(marketPanel),nodes:kids(marketPanel)},
+    {id:"rules",title:"House Rules",kicker:"// System Directives",
+     nodes:kids(rulesPanel)}
+  ];
+  var container=document.createElement("div");
+  container.className="sys-accordion";
+  container.setAttribute("aria-label","Solo Leveling System sections");
+  items.forEach(function(cfg,i){
+    var item=document.createElement("section");
+    item.className="panel sys-acc-item"+(cfg.cls?" "+cfg.cls:"");
+    item.setAttribute("aria-label",cfg.title);
+    if(cfg.accent) item.setAttribute("data-accent",cfg.accent);
+    var heading=document.createElement("h2");
+    heading.className="sys-acc-heading";
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="sys-acc-btn";
+    btn.id="acc-"+cfg.id+"-btn";
+    btn.setAttribute("aria-controls","acc-"+cfg.id+"-panel");
+    btn.innerHTML='<span class="sys-acc-num" aria-hidden="true">'+
+      String(i+1).padStart(2,"0")+'</span>'+
+      '<span class="sys-acc-titles"><span class="sys-acc-kicker">'+cfg.kicker+
+      '</span><span class="sys-acc-title">'+cfg.title+'</span></span>';
+    if(cfg.meta){
+      cfg.meta.classList.add("sys-acc-meta");
+      btn.appendChild(cfg.meta);
+    }
+    var chev=document.createElement("span");
+    chev.className="sys-acc-chev";
+    chev.setAttribute("aria-hidden","true");
+    chev.textContent="▾";
+    btn.appendChild(chev);
+    heading.appendChild(btn);
+    var panel=document.createElement("div");
+    panel.className="sys-acc-panel";
+    panel.id="acc-"+cfg.id+"-panel";
+    panel.setAttribute("role","region");
+    panel.setAttribute("aria-labelledby",btn.id);
+    var inner=document.createElement("div");
+    inner.className="sys-acc-inner";
+    cfg.nodes.forEach(function(n){if(n) inner.appendChild(n);});
+    panel.appendChild(inner);
+    item.appendChild(heading);
+    item.appendChild(panel);
+    setAccOpen(item,btn,panel,!!cfg.open);
+    if(cfg.open) item.dataset.opened="1";
+    btn.addEventListener("click",function(){
+      var open=!item.classList.contains("is-open");
+      setAccOpen(item,btn,panel,open);
+      /* Let the chart entrance animations play when first revealed. */
+      if(open&&!item.dataset.opened){
+        item.dataset.opened="1";
+        if(cfg.id==="graphs"){graphsAnimated=false;renderGraphs();}
+        if(cfg.id==="radar"){radarAnimated=false;renderRadar();}
+      }
+    });
+    container.appendChild(item);
+  });
+  var sysbar=wrap.querySelector(".sysbar");
+  wrap.insertBefore(container,sysbar?sysbar.nextSibling:wrap.firstChild);
+  [statusPanel,graphsPanel,radarPanel,heatPanel,journeyPanel,questPanel,
+   fraidPanel,gpPanel,timerPanel,companionPanel,marketPanel,addPanel,
+   rulesPanel].forEach(function(p){if(p&&p.parentNode)p.parentNode.removeChild(p);});
+}
+
 /* ---------- Reset ---------- */
 var resetArmed=false, resetTimer=null;
 $("resetBtn").addEventListener("click",function(){
@@ -2279,6 +2580,8 @@ function clock(){
 }
 clock(); setInterval(clock,30000);
 
+initLaunchAccordion();
+buildSystemAccordion();
 renderDurations();
 renderAll();
 })();
