@@ -13,7 +13,9 @@
    energy, graphs, graphs-xp, graphs-exercise, graphs-progress, quests,
    quests-daily, quests-weekly (weekly + side + add-a-quest), timer,
    companion, grouppractice, grouppractice-main, grouppractice-tasky,
-   marketplace. No parameter (or an unknown one) = full System. All views
+   marketplace, radar (STATISTICS radar map), heatmap (12-week activity
+   calendar), journey (quest journey map). No parameter (or an unknown
+   one) = full System. All views
    share the same localStorage state on this origin and sync live via
    storage events, so completing a quest anywhere banks XP/coins everywhere. */
 (function(){
@@ -24,7 +26,8 @@
     "quests-weekly":"Weekly & Side Quests",timer:"Focus Timer",
     companion:"Companion",grouppractice:"Group Practice",
     "grouppractice-main":"Group Practice · Main & Side",
-    "grouppractice-tasky":"Tasky Checklist",marketplace:"Marketplace"};
+    "grouppractice-tasky":"Tasky Checklist",marketplace:"Marketplace",
+    radar:"Statistics",heatmap:"Activity Map",journey:"Journey Map"};
   try{
     var v=new URLSearchParams(window.location.search).get("view");
     if(titles.hasOwnProperty(v)) view=v;
@@ -217,6 +220,61 @@
   .legend button[aria-pressed="true"]{border-color:var(--cyan);color:#fff;background:rgba(45,212,238,.12)}
   .swatch{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px}
   .charts-grid{align-items:start}
+  /* STATISTICS radar map */
+  .stats-title{font-size:clamp(30px,9vw,46px);font-weight:900;letter-spacing:.02em;line-height:1;
+    background:linear-gradient(92deg,#7c3aed 0%,#3b82f6 45%,#a855f7 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 14px rgba(124,58,237,.45))}
+  .stats-sub{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.22em;
+    color:var(--muted);text-transform:uppercase;margin-top:7px;text-align:center}
+  .radar-wrap{max-width:480px;margin:2px auto 0}
+  .radar-svg{width:100%;height:auto;display:block}
+  .radar-svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .radar-ring{fill:none;stroke:rgba(177,140,255,.22);stroke-width:1}
+  .radar-ring.outer{stroke:rgba(177,140,255,.45)}
+  .radar-spoke{stroke:rgba(177,140,255,.28);stroke-width:1}
+  .radar-poly{transform-box:view-box;transform-origin:50% 48.5%}
+  .radar-poly.animate{animation:radarDraw .9s cubic-bezier(.2,.9,.3,1.15) both}
+  @keyframes radarDraw{from{transform:scale(.15);opacity:0}to{transform:scale(1);opacity:1}}
+  .radar-vertex{cursor:pointer}
+  .radar-vertex:focus{outline:none}
+  .radar-vertex:focus .vertex-dot,.radar-vertex.selected .vertex-dot{stroke:#fff;stroke-width:2.4}
+  .axis-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  @media(max-width:420px){.axis-chips{grid-template-columns:repeat(2,1fr)}}
+  .axis-chips button{background:#0a0614;border:1px solid #3b2a63;color:var(--muted);padding:9px 6px;min-height:48px;
+    font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
+  .axis-chips button b{display:block;color:var(--violet);font-size:16px}
+  .axis-chips button[aria-pressed="true"]{border-color:var(--violet);color:#fff;background:rgba(124,58,237,.18)}
+  /* Activity heatmap calendar */
+  .heatmap-wrap{max-width:580px;margin:12px auto 0}
+  .heatmap-grid{display:grid;grid-template-columns:30px repeat(12,1fr);gap:3px;align-items:center}
+  .heatmap-month{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--cyan-dim);
+    letter-spacing:.08em;text-transform:uppercase;text-align:left;min-height:14px}
+  .heatmap-dow{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--muted);
+    text-transform:uppercase;text-align:right;padding-right:5px}
+  .heat-cell{aspect-ratio:1;width:100%;min-height:0;padding:0;border:1px solid rgba(45,212,238,.14);
+    background:#0a141b;cursor:pointer;position:relative}
+  .heat-cell.lvl1{background:rgba(45,212,238,.28)}
+  .heat-cell.lvl2{background:rgba(45,212,238,.52)}
+  .heat-cell.lvl3{background:rgba(57,232,140,.62)}
+  .heat-cell.lvl4{background:var(--green);box-shadow:0 0 9px rgba(57,232,140,.75)}
+  .heat-cell.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .heat-cell.selected{border-color:#fff;box-shadow:0 0 0 1.5px #fff}
+  .heat-cell.future{opacity:.28;cursor:default;background:transparent;border-style:dashed}
+  .heat-cell:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+  .heat-legend{display:flex;align-items:center;gap:5px;justify-content:flex-end;margin-top:9px;
+    font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  .heat-legend i{width:14px;height:14px;display:inline-block;border:1px solid rgba(45,212,238,.2)}
+  /* Quest journey map */
+  .journey-wrap{max-width:480px;margin:4px auto 0}
+  .journey-svg{width:100%;height:auto;display:block}
+  .journey-svg text{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
+  .journey-node{cursor:pointer}
+  .journey-node:focus{outline:none}
+  .journey-node:focus .node-ring,.journey-node.selected .node-ring{stroke:#fff;stroke-width:2.4}
+  .journey-node .node-label{fill:var(--text);font-weight:700}
+  .journey-node.dim .node-label{fill:var(--muted)}
+  @media (prefers-reduced-motion:reduce){.radar-poly{animation:none}}
   /* Partial embed views: show only the parts tagged for that view. An
      element lists every view it belongs to in data-views; untagged parts
      show whenever their section does. In the full System everything shows
@@ -235,7 +293,19 @@
   html[data-view="grouppractice"] [data-views]:not([data-views~="grouppractice"]),
   html[data-view="grouppractice-main"] [data-views]:not([data-views~="grouppractice-main"]),
   html[data-view="grouppractice-tasky"] [data-views]:not([data-views~="grouppractice-tasky"]),
-  html[data-view="marketplace"] [data-views]:not([data-views~="marketplace"]){display:none}
+  html[data-view="marketplace"] [data-views]:not([data-views~="marketplace"]),
+  html[data-view="radar"] [data-views]:not([data-views~="radar"]),
+  html[data-view="heatmap"] [data-views]:not([data-views~="heatmap"]),
+  html[data-view="journey"] [data-views]:not([data-views~="journey"]){display:none}
+  html:is([data-view="radar"],[data-view="heatmap"],[data-view="journey"]) body{
+    padding:6px 6px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  html:is([data-view="radar"],[data-view="heatmap"],[data-view="journey"]) .wrap{gap:10px}
+  html:is([data-view="radar"],[data-view="heatmap"],[data-view="journey"]) .panel{padding:13px 12px}
+  html:is([data-view="radar"],[data-view="heatmap"],[data-view="journey"]) h2{font-size:20px}
+  html:is([data-view="radar"],[data-view="heatmap"],[data-view="journey"]) .sub{font-size:13px}
+  html[data-view="radar"] .stats-title{font-size:32px;text-align:center}
+  html[data-view="radar"] .radar-wrap{max-width:400px}
+  html[data-view="journey"] .journey-wrap{max-width:400px}
   /* Bits that belong to one small view only, not even the full System
      (where the same info already appears in its home section). */
   [data-only]{display:none!important}
@@ -454,6 +524,48 @@
     </div>
   </section>
 
+  <!-- STATISTICS RADAR MAP -->
+  <section class="panel" aria-label="Statistics radar map" data-views="radar">
+    <div class="stats-title">STATISTICS</div>
+    <div class="stats-sub">The System uses me, and I use the System</div>
+    <div class="rowline" style="margin-top:12px">
+      <span class="tag practice" id="radarOverall">— / 10 overall</span>
+      <span class="mono" style="color:var(--muted);font-size:12px">TAP AN AXIS</span>
+    </div>
+    <div class="radar-wrap" id="radarChart"></div>
+    <div class="axis-chips" id="radarChips" role="group" aria-label="Radar axes"></div>
+    <div class="chart-readout" id="radarReadout" aria-live="polite"></div>
+  </section>
+
+  <!-- ACTIVITY HEATMAP -->
+  <section class="panel" aria-label="Activity heatmap calendar" data-views="heatmap">
+    <div class="kicker">// System Analytics</div>
+    <h2>Activity Map</h2>
+    <div class="sub">The last 12 weeks, one cell per day. Brighter means more XP and exercise minutes that day, seeded history included. Tap any day to inspect it.</div>
+    <div class="rowline" style="margin-top:10px">
+      <span class="tag" id="heatSummary">—</span>
+      <span class="mono" style="color:var(--muted);font-size:12px">TAP A DAY</span>
+    </div>
+    <div class="heatmap-wrap">
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+      <div class="heat-legend">Rest <i style="background:#0a141b"></i><i style="background:rgba(45,212,238,.28)"></i><i style="background:rgba(45,212,238,.52)"></i><i style="background:rgba(57,232,140,.62)"></i><i style="background:var(--green)"></i> Peak</div>
+    </div>
+    <div class="chart-readout" id="heatReadout" aria-live="polite"></div>
+  </section>
+
+  <!-- QUEST JOURNEY MAP -->
+  <section class="panel" aria-label="Quest journey map" data-views="journey">
+    <div class="kicker">// Ownership Arc</div>
+    <h2>Journey Map</h2>
+    <div class="sub">The road so far and the gates ahead. Lit nodes are cleared, dim nodes are still out there. Tap any node for its story.</div>
+    <div class="rowline" style="margin-top:10px">
+      <span class="tag practice" id="journeySummary">—</span>
+      <span class="mono" style="color:var(--muted);font-size:12px">TAP A NODE</span>
+    </div>
+    <div class="journey-wrap" id="journeyChart"></div>
+    <div class="chart-readout" id="journeyReadout" aria-live="polite"></div>
+  </section>
+
   <!-- QUEST LOG -->
   <section class="panel" aria-label="Quest log" data-views="quests quests-daily quests-weekly">
     <div data-views="quests">
@@ -600,7 +712,7 @@
     <div class="log" id="activityLog">No activity logged yet this cycle.</div>
     <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
       <button class="btn danger small" id="resetBtn" type="button">Reset System State</button>
-      <div class="sub">Returns everything to Level 2, 80/100 XP, 180 coins, with the original quest board. Your progress saves automatically on this device as you play.</div>
+      <div class="sub">Returns everything to Level 3, 45/100 XP, 245 coins, with the original quest board (boss fights, Easier Mind naming, and business plan cleared). Your progress saves automatically on this device as you play.</div>
     </div>
   </section>
 
@@ -647,8 +759,8 @@ function seedQuests(){return [
   q("m5","Recruit first LAPC associate","Main","Practice",75),
   q("m6","Pick one passive income product and ship first version","Main","Practice",75),
   q("m7","Fit into a size XS","Main","Body",200,false,"May 2026: XL or more; now about a medium (athletic clothes with stretch)"),
-  q("t1","Tasky: Decide group practice name and brand","Tasky","Practice",25),
-  q("t2","Tasky: Write the business plan","Tasky","Practice",40),
+  q("t1","Tasky: Decide group practice name and brand","Tasky","Practice",25,true),
+  q("t2","Tasky: Write the business plan","Tasky","Practice",40,true),
   q("t3","Tasky: Decide location model","Tasky","Practice",25),
   q("t4","Tasky: Build mission, vision, and 5 core values","Tasky","Practice",30),
   q("t5","Tasky: Find an accountant","Tasky","Practice",30),
@@ -680,9 +792,10 @@ var MARKET = [
 function seedState(){
   var history={};
   history[todayKey()]={xp:180,focus:0,body:0,practice:0,exercise:0};
+  history["2026-12-12"]={xp:65,focus:0,body:0,practice:65,exercise:0};
   var s={
-  lifetimeXp:180, coins:180, cleared:2,
-  bodyXp:0, practiceXp:0,
+  lifetimeXp:245, coins:245, cleared:4, dec12QuestsBanked:true,
+  bodyXp:0, practiceXp:65,
   hp:80, mood:70, focus:60,
   bond:50, activeDates:[todayKey()],
   quests:seedQuests(), claims:[], log:[], history:history,
@@ -793,6 +906,32 @@ if(state.historySeeded!==HISTORY_SEED_ID){
   applySeededHistory(state);
   save();
 }
+/* Dec 12, 2026 clears, recorded in conversation and Notion that evening:
+   Easier Mind Psychology named (t1, +25) and the business plan written
+   (t2, +40). Bank them once so every graphic agrees with reality.
+   Idempotent: a quest already tapped Complete is never banked twice,
+   and the flag means a later Undo is respected, not re-banked. */
+function bankDec12Clears(){
+  if(state.dec12QuestsBanked) return false;
+  var bankedXp=0;
+  ["t1","t2"].forEach(function(id){
+    var x=null;
+    state.quests.forEach(function(q){if(q.id===id) x=q;});
+    if(x&&!x.done){
+      x.done=true; x.doneDate="2026-12-12"; state.cleared++;
+      state.lifetimeXp+=x.xp; state.coins+=x.xp;
+      if(x.stat==="Practice") state.practiceXp+=x.xp;
+      if(x.stat==="Body") state.bodyXp+=x.xp;
+      recordXp(x.xp,x.stat,"2026-12-12");
+      bankedXp+=x.xp;
+    }
+  });
+  state.dec12QuestsBanked=true;
+  if(bankedXp>0) logEvent("Banked Dec 12 clears: Easier Mind named + business plan written (+"+
+    bankedXp+" XP, +"+bankedXp+" coins)");
+  return true;
+}
+if(bankDec12Clears()) save();
 function historyEntry(key){
   if(!state.history[key]) state.history[key]={xp:0,focus:0,body:0,practice:0,exercise:0};
   return state.history[key];
@@ -1227,7 +1366,275 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-exercise-range]"),
   b.addEventListener("click",function(){exerciseRange=+b.getAttribute("data-exercise-range");renderGraphs();});
 });
 
-function renderAll(){renderStatus();renderGraphs();renderFilters();renderQuests();renderGroupPractice();renderMarket();renderLog();renderTimer();}
+/* ---------- STATISTICS radar map ----------
+   Six axes, 0-10, each computed from live System state (never stored,
+   so completing a quest, resting, or moving an energy slider redraws
+   the polygon everywhere). */
+var radarSel="BODY", radarAnimated=false;
+function clamp10(v){return Math.max(0,Math.min(10,v));}
+function questById(id){
+  var found=null;
+  state.quests.forEach(function(x){if(x.id===id) found=x;});
+  return found;
+}
+function exerciseConsistency(days){
+  var keys=lastDays(days), active=0;
+  keys.forEach(function(k){
+    var e=state.history[k];
+    if(e&&(e.exercise||0)>0) active++;
+  });
+  return {active:active,total:days,frac:days?active/days:0};
+}
+function radarAxes(){
+  var bodyLvl=5+Math.floor(state.bodyXp/100);
+  var practiceLvl=3+Math.floor(state.practiceXp/100);
+  var ex=exerciseConsistency(14);
+  var clearedPractice=state.quests.filter(function(x){return x.done&&x.stat==="Practice";}).length;
+  var bossCleared=state.quests.filter(function(x){return x.done&&x.type==="Boss Fight";}).length;
+  var arc=GROUP_PRACTICE_IDS.map(questById).filter(Boolean);
+  var arcCleared=arc.filter(function(x){return x.done;}).length;
+  var arcFrac=arc.length?arcCleared/arc.length:0;
+  var focusMinutes=0;
+  Object.keys(state.history).forEach(function(k){focusMinutes+=(state.history[k].focus||0);});
+  return [
+    {key:"BODY",value:clamp10(bodyLvl+(state.bodyXp%100)/200+ex.frac*1.5),
+     driver:"Body Lv. "+bodyLvl+" plus exercise on "+ex.active+" of the last 14 days. Peloton, raw plant-based meals, and every Body quest grow this point."},
+    {key:"PRACTICE",value:clamp10(practiceLvl+(state.practiceXp%100)/200+Math.min(1.5,clearedPractice*0.15)),
+     driver:"Practice Lv. "+practiceLvl+" plus "+clearedPractice+" cleared Practice quest"+(clearedPractice===1?"":"s")+". Session days and paperwork quests grow this point."},
+    {key:"OWNERSHIP",value:clamp10(bossCleared*0.75+arcFrac*8.5),
+     driver:bossCleared+" boss fight"+(bossCleared===1?"":"s")+" cleared as the foundation, plus "+arcCleared+" of "+arc.length+" Ownership Arc quests. Easier Mind is built one node at a time."},
+    {key:"DISCIPLINE",value:clamp10(ex.frac*7+Math.min(3,state.activeDates.length*0.5+state.cleared*0.1)),
+     driver:"Exercise on "+ex.active+" of the last 14 days, "+state.activeDates.length+" active day"+(state.activeDates.length===1?"":"s")+" in the System, and "+state.cleared+" quests cleared. Showing up is the stat."},
+    {key:"REST",value:clamp10((state.hp+state.mood)/20),
+     driver:"HP "+state.hp+" and Mood "+state.mood+" on today's energy sliders. Rest and breaks between sessions restore this point. Recovery is part of the build."},
+    {key:"FOCUS",value:clamp10(state.focus/10*0.7+Math.min(3,focusMinutes/50)),
+     driver:"Focus energy at "+state.focus+" today, plus "+focusMinutes+" finished focus-timer minutes banked. Completed sessions grow this point; aborted ones cost nothing."}
+  ];
+}
+function radarPoint(cx,cy,r,i){
+  var a=(-90+i*60)*Math.PI/180;
+  return {x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)};
+}
+function renderRadar(){
+  var axes=radarAxes();
+  if(!axes.some(function(a){return a.key===radarSel;})) radarSel="BODY";
+  var overall=axes.reduce(function(s,a){return s+a.value;},0)/axes.length;
+  $("radarOverall").textContent=overall.toFixed(1)+" / 10 overall · WHOLE";
+  var W=384,H=340,cx=192,cy=165,R=112;
+  var svg='<svg class="radar-svg" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Statistics radar chart: '+
+    axes.map(function(a){return a.key+" "+a.value.toFixed(1)+" of 10";}).join(", ")+'">';
+  svg+='<defs><linearGradient id="radarFill" x1="0" y1="0" x2="1" y2="1">'+
+    '<stop offset="0%" stop-color="#7c3aed" stop-opacity=".55"></stop>'+
+    '<stop offset="55%" stop-color="#3b82f6" stop-opacity=".38"></stop>'+
+    '<stop offset="100%" stop-color="#a855f7" stop-opacity=".55"></stop></linearGradient></defs>';
+  [2,4,6,8,10].forEach(function(v){
+    var pts=[];
+    for(var i=0;i<6;i++){var p=radarPoint(cx,cy,R*v/10,i);pts.push(p.x.toFixed(1)+","+p.y.toFixed(1));}
+    svg+='<polygon class="radar-ring'+(v===10?" outer":"")+'" points="'+pts.join(" ")+'"></polygon>'+
+      '<text x="'+(cx+7)+'" y="'+(cy-R*v/10+4)+'" font-size="10" fill="#8fb3bc">'+v+'</text>';
+  });
+  axes.forEach(function(a,i){
+    var outer=radarPoint(cx,cy,R,i);
+    svg+='<line class="radar-spoke" x1="'+cx+'" y1="'+cy+'" x2="'+outer.x.toFixed(1)+'" y2="'+outer.y.toFixed(1)+'"></line>';
+  });
+  var polyPts=axes.map(function(a,i){
+    var p=radarPoint(cx,cy,R*a.value/10,i);
+    return p.x.toFixed(1)+","+p.y.toFixed(1);
+  }).join(" ");
+  svg+='<polygon class="radar-poly'+(radarAnimated?"":" animate")+'" points="'+polyPts+
+    '" fill="url(#radarFill)" stroke="#a855f7" stroke-width="2.2" '+
+    'style="filter:drop-shadow(0 0 10px rgba(168,85,247,.65))"></polygon>';
+  svg+='<text x="'+cx+'" y="'+(cy+7)+'" font-size="21" font-weight="800" letter-spacing="4" '+
+    'text-anchor="middle" fill="#ffffff" style="filter:drop-shadow(0 0 8px rgba(255,255,255,.8))">WHOLE</text>';
+  axes.forEach(function(a,i){
+    var p=radarPoint(cx,cy,R*a.value/10,i);
+    var lp=radarPoint(cx,cy,R+24,i);
+    var anchor=Math.abs(lp.x-cx)<14?"middle":(lp.x>cx?"start":"end");
+    var ly=lp.y+(i===0?-4:(i===3?12:4));
+    svg+='<text x="'+lp.x.toFixed(1)+'" y="'+ly.toFixed(1)+'" font-size="12" font-weight="700" '+
+      'letter-spacing="1.5" text-anchor="'+anchor+'" fill="'+(a.key===radarSel?"#ffffff":"#b18cff")+'">'+a.key+'</text>'+
+      '<g class="radar-vertex'+(a.key===radarSel?" selected":"")+'" data-radar-axis="'+a.key+
+      '" tabindex="0" role="button" aria-label="'+a.key+": "+a.value.toFixed(1)+' of 10. Tap for what drives it.">'+
+      '<title>'+a.key+" "+a.value.toFixed(1)+" / 10</title>"+
+      '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="23" fill="transparent"></circle>'+
+      '<circle class="vertex-dot" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+(a.key===radarSel?7:5.5)+
+      '" fill="#c084fc" stroke="#7c3aed" stroke-width="1.6"></circle></g>';
+  });
+  svg+="</svg>";
+  $("radarChart").innerHTML=svg;
+  $("radarChips").innerHTML=axes.map(function(a){
+    return '<button type="button" data-radar-chip="'+a.key+'" aria-pressed="'+(a.key===radarSel)+'">'+
+      a.key+"<b>"+a.value.toFixed(1)+"</b></button>";
+  }).join("");
+  var pick=axes.filter(function(a){return a.key===radarSel;})[0];
+  $("radarReadout").innerHTML="<b>"+pick.key+" · "+pick.value.toFixed(1)+" / 10</b> · "+esc(pick.driver);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-radar-axis],[data-radar-chip]"),function(el){
+    function choose(){radarSel=el.getAttribute("data-radar-axis")||el.getAttribute("data-radar-chip");renderRadar();}
+    el.addEventListener("click",choose);
+    el.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();choose();}
+    });
+  });
+  radarAnimated=true;
+}
+
+/* ---------- Activity heatmap calendar (last 12 weeks) ---------- */
+var heatSel=null;
+function renderHeatmap(){
+  var today=new Date();
+  var monday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-((today.getDay()+6)%7));
+  var start=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()-77);
+  var todayK=todayKey();
+  if(!heatSel) heatSel=todayK;
+  var cells=[],totalXp=0,totalExercise=0,activeDays=0;
+  for(var w=0;w<12;w++){
+    for(var d=0;d<7;d++){
+      var date=new Date(start.getFullYear(),start.getMonth(),start.getDate()+w*7+d);
+      var key=todayKey(date);
+      var entry=state.history[key];
+      var known=!!entry||EXERCISE_LOG.hasOwnProperty(key);
+      var xp=entry?(entry.xp||0):0;
+      var exercise=entry?(entry.exercise||0):(EXERCISE_LOG[key]||0);
+      var focus=entry?(entry.focus||0):0;
+      var future=key>todayK;
+      if(!future&&known){totalXp+=xp;totalExercise+=exercise;if(xp>0||exercise>0||focus>0)activeDays++;}
+      var score=xp+exercise/4+focus/2;
+      var lvl=future||!known||score<=0?0:(score<20?1:(score<35?2:(score<50?3:4)));
+      cells.push({key:key,week:w,dow:d,xp:xp,exercise:exercise,focus:focus,
+        known:known,future:future,lvl:lvl,month:date.getMonth()});
+    }
+  }
+  if(!cells.some(function(c){return c.key===heatSel;})) heatSel=todayK;
+  $("heatSummary").textContent=activeDays+" active days · "+totalXp+" XP · "+totalExercise+" exercise min";
+  var html='<div></div>';
+  for(var mw=0;mw<12;mw++){
+    var first=cells[mw*7];
+    var label=(mw===0||first.month!==cells[(mw-1)*7].month)?MON[first.month]:"";
+    html+='<div class="heatmap-month" style="grid-column:'+(mw+2)+';grid-row:1">'+label+'</div>';
+  }
+  ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(function(name,i){
+    html+='<div class="heatmap-dow" style="grid-column:1;grid-row:'+(i+2)+'">'+name+'</div>';
+  });
+  cells.forEach(function(c){
+    var desc=c.future?fmtDay(c.key)+": still ahead":
+      (!c.known?fmtDay(c.key)+": no System data logged":
+      fmtDay(c.key)+": "+c.xp+" XP, "+c.exercise+" exercise minutes"+(c.focus>0?", "+c.focus+" focus minutes":""));
+    html+='<button type="button" class="heat-cell lvl'+c.lvl+(c.key===todayK?" today":"")+
+      (c.key===heatSel?" selected":"")+(c.future?" future":"")+'" data-heat-key="'+c.key+
+      '" style="grid-column:'+(c.week+2)+';grid-row:'+(c.dow+2)+'" '+(c.future?"disabled":"")+
+      ' aria-label="'+esc(desc)+'" title="'+esc(desc)+'"></button>';
+  });
+  $("heatmapGrid").innerHTML=html;
+  var pick=cells.filter(function(c){return c.key===heatSel;})[0];
+  if(pick.future){
+    $("heatReadout").innerHTML="<b>"+fmtDay(pick.key)+"</b> · still ahead. The map fills in as you live it.";
+  }else if(!pick.known){
+    $("heatReadout").innerHTML="<b>"+fmtDay(pick.key)+"</b> · before the System started logging. No data, no judgment.";
+  }else if(pick.xp===0&&pick.exercise===0&&pick.focus===0){
+    $("heatReadout").innerHTML="<b>"+fmtDay(pick.key)+(pick.key===todayK?" (today)":"")+
+      "</b> · 0 XP, 0 exercise minutes. A rest day, logged honestly. Rest restores HP.";
+  }else{
+    $("heatReadout").innerHTML="<b>"+fmtDay(pick.key)+(pick.key===todayK?" (today)":"")+"</b> · "+
+      pick.xp+" XP · "+pick.exercise+" exercise minutes"+
+      (pick.focus>0?" · "+pick.focus+" focus minutes":"")+
+      (pick.key<todayK&&EXERCISE_LOG.hasOwnProperty(pick.key)?" · seeded from your exercise log":"");
+  }
+  Array.prototype.forEach.call($("heatmapGrid").querySelectorAll("[data-heat-key]"),function(el){
+    el.addEventListener("click",function(){heatSel=el.getAttribute("data-heat-key");renderHeatmap();});
+  });
+}
+
+/* ---------- Quest journey map ---------- */
+var journeySel=null;
+function journeyNodes(){
+  function fromQuest(id,label,sub){
+    var x=questById(id);
+    return {id:id,label:label,sub:sub,done:!!(x&&x.done),
+      detail:x?x.title+" · +"+x.xp+" XP · +"+x.xp+" coins"+(x.note?" · "+x.note:""):""};
+  }
+  var lvl=level();
+  var nodes=[
+    {id:"start",label:"Healer awakens",sub:"The System comes online",done:true,
+     detail:"Class: Healer. The Ownership Arc begins, all gain and no penalties."},
+    fromQuest("b1","Boss: GA renewal","Georgia license renewal"),
+    fromQuest("b2","Boss: MSCP timing","Answer Derek, Fall 2027"),
+    {id:"level3",label:"Level 3 gate",sub:lvl>=3?"Reached":"Level "+lvl+" · "+xpInLevel()+" / 100 XP",
+     done:lvl>=3,detail:lvl>=3?"Level 3 reached. The arc continues.":
+       "Reach Level 3: "+(100-xpInLevel())+" XP to go. Any quest clear moves this gate closer."},
+    fromQuest("t1","Name the practice","Easier Mind Psychology"),
+    fromQuest("t2","Business plan","The five-page plan"),
+    fromQuest("m3","Group shell","Entity, NPI, malpractice"),
+    fromQuest("m4","First contracts","Aetna and Cigna, direct"),
+    fromQuest("m5","Recruit LAPC","First associate search"),
+    fromQuest("m1","First associate hire","The team begins"),
+    fromQuest("m7","Fit into size XS","Body main quest"),
+    fromQuest("m2","Buy the house","Final gate on this map")
+  ];
+  var xs=[104,248,268,112,92,244,264,116,96,248,268,150];
+  nodes.forEach(function(n,i){n.x=xs[i];n.y=38+i*46;});
+  return nodes;
+}
+function renderJourney(){
+  var nodes=journeyNodes();
+  var cleared=nodes.filter(function(n){return n.done;}).length;
+  var next=null;
+  nodes.forEach(function(n){if(!next&&!n.done) next=n;});
+  if(!journeySel||!nodes.some(function(n){return n.id===journeySel;})){
+    journeySel=next?next.id:nodes[nodes.length-1].id;
+  }
+  $("journeySummary").textContent=cleared+" / "+nodes.length+" milestones lit"+
+    (next?" · next: "+next.label:" · map cleared");
+  var H=38+(nodes.length-1)*46+44;
+  var svg='<svg class="journey-svg" viewBox="0 0 360 '+H+'" role="img" aria-label="Journey map: '+
+    cleared+" of "+nodes.length+' milestones cleared'+(next?", next is "+esc(next.label):"")+'">';
+  /* Constellation backdrop, deterministic so it never flickers. */
+  for(var s=0;s<70;s++){
+    var sx=(s*137+41)%360, sy=(s*89+23)%H, sr=(s%3)*0.5+0.7;
+    svg+='<circle cx="'+sx+'" cy="'+sy+'" r="'+sr+'" fill="#59e6f5" opacity="'+(0.1+(s%5)*0.05)+'"></circle>';
+  }
+  for(var i=0;i<nodes.length-1;i++){
+    var a=nodes[i],b=nodes[i+1];
+    var lit=a.done&&b.done;
+    var mx=(a.x+b.x)/2+(i%2?26:-26), my=(a.y+b.y)/2;
+    svg+='<path d="M '+a.x+" "+a.y+" Q "+mx+" "+my+" "+b.x+" "+b.y+'" fill="none" '+
+      (lit?'stroke="#39e88c" stroke-width="3" style="filter:drop-shadow(0 0 6px rgba(57,232,140,.8))"':
+           'stroke="#2a4a55" stroke-width="2.4" stroke-dasharray="5 7"')+'></path>';
+  }
+  nodes.forEach(function(n,i){
+    var selected=n.id===journeySel;
+    var labelX=n.x<180?n.x+28:n.x-28;
+    var anchor=n.x<180?"start":"end";
+    var glyph=n.done?"✓":(i===nodes.length-1?"★":String(i+1));
+    svg+='<g class="journey-node'+(n.done?"":" dim")+(selected?" selected":"")+'" data-journey-node="'+n.id+
+      '" tabindex="0" role="button" aria-label="'+esc(n.label)+", "+(n.done?"cleared":"upcoming")+'. Tap for details.">'+
+      '<title>'+esc(n.label)+"</title>"+
+      '<circle cx="'+n.x+'" cy="'+n.y+'" r="25" fill="transparent"></circle>'+
+      (n.done?'<circle cx="'+n.x+'" cy="'+n.y+'" r="21" fill="rgba(57,232,140,.16)"></circle>':
+              (next&&n.id===next.id?'<circle cx="'+n.x+'" cy="'+n.y+'" r="21" fill="rgba(255,211,77,.13)"></circle>':""))+
+      '<circle class="node-ring" cx="'+n.x+'" cy="'+n.y+'" r="16" fill="'+(n.done?"#0c2b1a":"#07141b")+
+      '" stroke="'+(n.done?"#39e88c":(next&&n.id===next.id?"#ffd34d":"#2a4a55"))+'" stroke-width="2.2"></circle>'+
+      '<text x="'+n.x+'" y="'+(n.y+5)+'" font-size="14" font-weight="800" text-anchor="middle" fill="'+
+      (n.done?"#39e88c":(next&&n.id===next.id?"#ffd34d":"#8fb3bc"))+'">'+glyph+'</text>'+
+      '<text class="node-label" x="'+labelX+'" y="'+(n.y-1)+'" font-size="13.5" text-anchor="'+anchor+'">'+esc(n.label)+'</text>'+
+      '<text x="'+labelX+'" y="'+(n.y+15)+'" font-size="10.5" text-anchor="'+anchor+'" fill="#8fb3bc">'+esc(n.sub)+'</text></g>';
+  });
+  svg+="</svg>";
+  $("journeyChart").innerHTML=svg;
+  var pick=nodes.filter(function(n){return n.id===journeySel;})[0];
+  $("journeyReadout").innerHTML="<b>"+esc(pick.label)+"</b> · "+
+    (pick.done?"<span style='color:var(--green)'>CLEARED</span>":
+      (next&&pick.id===next.id?"<span style='color:var(--gold)'>NEXT GATE</span>":"UPCOMING"))+
+    " · "+esc(pick.detail);
+  Array.prototype.forEach.call($("journeyChart").querySelectorAll("[data-journey-node]"),function(el){
+    function choose(){journeySel=el.getAttribute("data-journey-node");renderJourney();}
+    el.addEventListener("click",choose);
+    el.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();choose();}
+    });
+  });
+}
+
+function renderAll(){renderStatus();renderGraphs();renderRadar();renderHeatmap();renderJourney();renderFilters();renderQuests();renderGroupPractice();renderMarket();renderLog();renderTimer();}
 
 /* ---------- Quest actions ---------- */
 function completeQuest(id){
@@ -1271,7 +1678,7 @@ function claim(id){
 /* ---------- Energy ---------- */
 [["hpRange","hp","hpVal"],["moodRange","mood","moodVal"],["focusRange","focus","focusVal"]].forEach(function(cfg){
   $(cfg[0]).addEventListener("input",function(){
-    state[cfg[1]]=parseInt(this.value,10); $(cfg[2]).textContent=this.value; save();
+    state[cfg[1]]=parseInt(this.value,10); $(cfg[2]).textContent=this.value; save(); renderRadar();
   });
 });
 $("restBtn").addEventListener("click",function(){
@@ -1410,7 +1817,7 @@ $("resetBtn").addEventListener("click",function(){
   clearTimeout(resetTimer); resetArmed=false; this.textContent="Reset System State";
   stopTick(); state=seedState(); activeFilter="All"; save();
   renderDurations(); renderAll();
-  toast("System reset to Level 2, 80/100 XP, 180 coins.");
+  toast("System reset to Level 3, 45/100 XP, 245 coins.");
 });
 
 /* ---------- Cross-embed sync ----------
@@ -1424,6 +1831,7 @@ function applyExternal(raw){
   if(!parsed||!parsed.quests||!parsed.timer) return;
   state=parsed; memoryFallback=state; lastWritten=raw;
   if(mergeSeedQuests(state)) save();
+  if(bankDec12Clears()) save();
   if(state.timer.running&&state.timer.endAt){
     state.timer.remaining=Math.max(0,(state.timer.endAt-Date.now())/1000);
     if(state.timer.remaining<=0) setTimeout(finishTimer,300);
