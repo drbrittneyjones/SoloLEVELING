@@ -27,7 +27,8 @@
    steps + Replit prompt), calendar (Today's Gates schedule, client
    names masked), wallpaper (also ?wallpaper=1: static, compact,
    single-column glance view for the phone wallpaper app: hero,
-   Today's Gates, Daily Quests checklist, Surprise Chest progress;
+   Today's Gates with tomorrow's full list underneath, Daily
+   Quests checklist, Surprise Chest progress;
    no animation, particles, or sticky bar). No parameter (or an unknown
    one) = full System, a widget-grid dashboard (hero widget, then
    little widgets with live previews that expand in place);
@@ -1232,7 +1233,8 @@
      Masked schedule (no client names): sessions violet, breaks
      green recovery, workout gold. Preview face shows the current
      or next block, sessions left today, and a mini timeline of
-     the whole day; expanded shows today + tomorrow in full. */
+     the whole day; expanded shows today's full list with
+     tomorrow's full list directly underneath it. */
   .cal-preview{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
     gap:6px 18px;align-items:start}
   @media(max-width:560px){.cal-preview{grid-template-columns:minmax(0,1fr)}}
@@ -1272,8 +1274,8 @@
   .cal-kind-dot.kind-session{background:var(--violet);box-shadow:0 0 7px rgba(139,92,246,.8)}
   .cal-kind-dot.kind-break{background:var(--green);box-shadow:0 0 7px rgba(57,232,140,.8)}
   .cal-kind-dot.kind-workout{background:var(--gold);box-shadow:0 0 7px rgba(255,211,77,.8)}
-  .cal-days{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-  @media(max-width:700px){.cal-days{grid-template-columns:minmax(0,1fr)}}
+  /* One column at every width: tomorrow sits directly under today. */
+  .cal-days{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
   .cal-day{border:1px solid var(--line);border-radius:13px;padding:14px 14px 8px;min-width:0;
     background:linear-gradient(160deg,rgba(38,22,84,.42),rgba(5,3,16,.78) 62%)}
   .cal-day-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
@@ -1331,8 +1333,9 @@
 
   /* ============ WALLPAPER STATIC MODE (?wallpaper=1 / ?view=wallpaper) ============
      For the phone wallpaper app: one compact centered column that
-     reads at a glance (hero, Today's Gates, Daily Quests checklist,
-     Surprise Chest progress) and nothing else. Truly static: no
+     reads at a glance (hero, Today's Gates with tomorrow's full
+     list underneath, Daily Quests checklist, Surprise Chest
+     progress) and nothing else. Truly static: no
      animations, transitions, particles, parallax, or sticky bar.
      Time-based calendar / LIVE state still resolves from the clock
      on load (and on the existing 30s clock tick). The column is
@@ -1379,11 +1382,16 @@
   #wpHero .hero-ring{grid-column:auto}
   #wpHero .hero-ring .ringbox{width:78px;height:78px}
   #wpHero .hero-ring-center .num{font-size:29px}
-  /* Calendar: always one column, next block first */
-  #wpCalendar .cal-preview{grid-template-columns:minmax(0,1fr);gap:11px}
-  #wpCalendar .cal-next-title{font-size:26px}
-  #wpCalendar .cal-then{margin-top:7px}
-  #wpCalendar .cal-then-row{padding:5px 0;font-size:14px}
+  /* Calendar: today's full block list, tomorrow's directly
+     underneath, rows tightened so both days read at a glance */
+  #wpCalendar .cal-days{gap:10px}
+  #wpCalendar .cal-day{padding:11px 11px 5px}
+  #wpCalendar .cal-day-head{padding-bottom:7px;margin-bottom:4px}
+  #wpCalendar .cal-day-head h3{font-size:15px}
+  #wpCalendar .cal-row{grid-template-columns:104px minmax(0,1fr) auto;
+    padding:6px 8px;margin:5px 0}
+  #wpCalendar .cal-time{font-size:11.5px}
+  #wpCalendar .cal-name{font-size:14.5px}
   /* Daily Quests checklist state (display only, no tap targets) */
   .wp-quest{display:flex;align-items:center;gap:10px;padding:5px 0;
     border-bottom:1px dashed rgba(139,92,246,.18)}
@@ -1419,8 +1427,9 @@
     </span>
   </div>
 
-  <!-- WALLPAPER STATIC MODE (?wallpaper=1): hero, Today's Gates,
-       Daily Quests checklist, Surprise Chest progress. Filled by
+  <!-- WALLPAPER STATIC MODE (?wallpaper=1): hero, Today's Gates
+       (tomorrow's full list underneath), Daily Quests checklist,
+       Surprise Chest progress. Filled by
        renderWallpaper() from the same shared state; hidden in
        every other view. -->
   <div id="wallpaperView" data-views="wallpaper" aria-label="Wallpaper view">
@@ -3904,24 +3913,17 @@ function calendarPreviewHtml(){
     }).join("")+'</div>':"")+
     '</div></div>';
 }
-function renderCalendar(){
-  var el=$("calendarBody");
-  if(!el) return;
-  var now=new Date(),keys=[todayKey(now),calKeyOffset(1)];
+/* Full block lists for today, then tomorrow directly underneath,
+   each with its date header and session count. Shared by the
+   expanded calendar widget and the static wallpaper view. */
+function calendarFullHtml(now){
+  var keys=[todayKey(now),calKeyOffset(1)];
   var days=keys.map(function(k){return {key:k,blocks:calBlocks(k,now)};});
-  var tag=$("calendarTag");
-  if(tag){
-    var seeded=days.filter(function(d){return d.blocks;});
-    tag.textContent=seeded.length?
-      seeded.map(function(d){return calSessionCount(d.blocks);}).join(" + ")+" sessions":
-      "Masked";
-  }
   if(!days[0].blocks&&!days[1].blocks){
-    el.innerHTML='<div class="cal-empty"><b>Schedule not synced yet</b>'+
+    return '<div class="cal-empty"><b>Schedule not synced yet</b>'+
       'Today\'s and tomorrow\'s gates will appear here once the schedule syncs.</div>';
-    return;
   }
-  el.innerHTML='<div class="cal-days">'+days.map(function(d,i){
+  return '<div class="cal-days">'+days.map(function(d,i){
     var label=calDayLabel(d.key),rel=i===0?"Today":"Tomorrow";
     if(!d.blocks){
       return '<div class="cal-day"><div class="cal-day-head"><h3>'+
@@ -3942,19 +3944,37 @@ function renderCalendar(){
       '<span class="rel">'+rel+'</span>'+label.long+'</h3>'+
       '<span class="tag">'+calSessionCount(d.blocks)+' sessions</span></div>'+
       rows+'</div>';
-  }).join("")+'</div>'+
-  '<div class="cal-legend">'+
-    '<span class="w-chip"><span class="cal-kind-dot kind-session" aria-hidden="true"></span>Client session</span>'+
-    '<span class="w-chip"><span class="cal-kind-dot kind-break" aria-hidden="true"></span>Break · recovery</span>'+
-    '<span class="w-chip"><span class="cal-kind-dot kind-workout" aria-hidden="true"></span>Workout</span>'+
-    '<span class="w-chip">Client names masked</span></div>';
+  }).join("")+'</div>';
+}
+function renderCalendar(){
+  var el=$("calendarBody");
+  if(!el) return;
+  var now=new Date();
+  var days=[todayKey(now),calKeyOffset(1)].map(function(k){
+    return calBlocks(k,now);
+  });
+  var tag=$("calendarTag");
+  if(tag){
+    var seeded=days.filter(function(blocks){return blocks;});
+    tag.textContent=seeded.length?
+      seeded.map(function(blocks){return calSessionCount(blocks);}).join(" + ")+" sessions":
+      "Masked";
+  }
+  el.innerHTML=calendarFullHtml(now)+
+    (days[0]||days[1]?
+      '<div class="cal-legend">'+
+      '<span class="w-chip"><span class="cal-kind-dot kind-session" aria-hidden="true"></span>Client session</span>'+
+      '<span class="w-chip"><span class="cal-kind-dot kind-break" aria-hidden="true"></span>Break · recovery</span>'+
+      '<span class="w-chip"><span class="cal-kind-dot kind-workout" aria-hidden="true"></span>Workout</span>'+
+      '<span class="w-chip">Client names masked</span></div>':"");
 }
 
 /* Wallpaper static mode: the same shared state, rendered as one
-   compact glance column. Hero and calendar reuse the widget faces
-   (portrait / level / rank / XP / credits / streak, and next block
-   + sessions left + upcoming); daily quests are checklist state
-   only; the chest shows gate progress. No motion anywhere. */
+   compact glance column. The hero reuses the widget face
+   (portrait / level / rank / XP / credits / streak); the calendar
+   shows today's full block list with tomorrow's full list
+   directly underneath; daily quests are checklist state only;
+   the chest shows gate progress. No motion anywhere. */
 function wpQuestRow(x){
   return '<div class="wp-quest'+(x.done?" done":"")+'">'+
     '<span class="wp-check'+(x.done?" done":"")+'" aria-hidden="true">✓</span>'+
@@ -3964,10 +3984,14 @@ function wpQuestRow(x){
 function renderWallpaper(){
   if(VIEW!=="wallpaper") return;
   $("wpHero").innerHTML=widgetPreviewHtml("status");
-  $("wpCalendar").innerHTML=calendarPreviewHtml();
-  var now=new Date(), blocks=calBlocks(todayKey(now),now);
-  $("wpCalTag").textContent=blocks?
-    calSessionCount(blocks)+" sessions":"Masked";
+  var now=new Date();
+  $("wpCalendar").innerHTML=calendarFullHtml(now);
+  var seeded=[todayKey(now),calKeyOffset(1)].map(function(k){
+    return calBlocks(k,now);
+  }).filter(function(blocks){return blocks;});
+  $("wpCalTag").textContent=seeded.length?
+    seeded.map(function(blocks){return calSessionCount(blocks);}).join(" + ")+" sessions":
+    "Masked";
   var dailies=state.quests.filter(function(x){return x.type==="Daily";});
   var done=dailies.filter(function(x){return x.done;}).length;
   $("wpDailyCount").textContent=done+" / "+dailies.length+" cleared";
@@ -5071,7 +5095,7 @@ function clock(){
   renderCalendar();
   var calPreview=document.querySelector('[data-widget-preview="calendar"]');
   if(calPreview) calPreview.innerHTML=calendarPreviewHtml();
-  /* Wallpaper mode: keep the glance column's LIVE / next-block
+  /* Wallpaper mode: keep the glance column's LIVE / past-block
      state honest on the same tick (renderWallpaper no-ops in
      every other view). */
   renderWallpaper();
