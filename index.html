@@ -16,7 +16,8 @@
    energy, graphs, graphs-xp, graphs-exercise, graphs-progress, quests,
    quests-daily, quests-weekly (weekly + side + add-a-quest), timer,
    companion, grouppractice, grouppractice-main, grouppractice-tasky,
-   marketplace, radar (STATISTICS radar map), heatmap (12-week activity
+   marketplace (Surprise Chest; the old view name stays so existing
+   Notion embeds keep working), radar (STATISTICS radar map), heatmap (12-week activity
    calendar), journey (quest journey map), fraidnot (Fraid Not launch
    steps + Replit prompt). No parameter (or an unknown
    one) = full System, organized as an accordion menu (Status open,
@@ -32,7 +33,7 @@
     "quests-weekly":"Weekly & Side Quests",timer:"Focus Timer",
     companion:"Companion",grouppractice:"Group Practice",
     "grouppractice-main":"Group Practice · Main & Side",
-    "grouppractice-tasky":"Tasky Checklist",marketplace:"Marketplace",
+    "grouppractice-tasky":"Tasky Checklist",marketplace:"Surprise Chest",
     radar:"Statistics",heatmap:"Activity Map",journey:"Journey Map",
     fraidnot:"Fraid Not Launch"};
   try{
@@ -260,9 +261,98 @@
   .hearts{font-size:26px;letter-spacing:6px;line-height:1}
   .hearts .on{color:var(--red);text-shadow:0 0 12px rgba(255,93,115,.8)}
   .hearts .off{color:#3a2329}
-  .market-item{display:flex;justify-content:space-between;gap:12px;align-items:center;
-    border:1px solid var(--line);background:rgba(5,10,14,.7);padding:14px;margin-bottom:10px;flex-wrap:wrap}
-  .market-item .mname{font-weight:700;font-size:16px}
+  /* Surprise Chest: one glowing chest, tap to shake, lid bursts open */
+  .chest-stage{position:relative;text-align:center;padding:18px 10px 6px;overflow:hidden;
+    border:1px solid rgba(255,211,77,.35);
+    background:radial-gradient(420px 240px at 50% 62%,rgba(255,211,77,.14),transparent 68%),
+      radial-gradient(520px 300px at 50% 30%,rgba(124,58,237,.30),transparent 70%),
+      linear-gradient(165deg,rgba(38,22,84,.5),rgba(5,3,16,.85) 65%);
+    clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+  .chest-rays{position:absolute;left:50%;top:52%;width:460px;height:460px;max-width:130vw;aspect-ratio:1;
+    transform:translate(-50%,-50%) scale(.55) rotate(0deg);opacity:0;pointer-events:none;
+    background:repeating-conic-gradient(from 0deg,rgba(255,211,77,.20) 0deg 7deg,transparent 7deg 18deg);
+    -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 68%);
+            mask-image:radial-gradient(circle,#000 0%,transparent 68%);
+    transition:opacity .45s ease,transform .6s cubic-bezier(.2,.9,.3,1.2)}
+  .chest-stage.is-open .chest-rays{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(24deg);
+    animation:chestRaysSpin 16s linear infinite}
+  @keyframes chestRaysSpin{from{transform:translate(-50%,-50%) scale(1) rotate(24deg)}
+    to{transform:translate(-50%,-50%) scale(1) rotate(384deg)}}
+  .chest-btn{position:relative;z-index:1;background:none;border:0;padding:0;cursor:pointer;
+    width:min(340px,84vw);min-height:44px;animation:chestFloat 3.6s ease-in-out infinite;
+    filter:drop-shadow(0 14px 26px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,211,77,.28))}
+  .chest-btn:disabled{cursor:not-allowed;opacity:.55;animation:none}
+  .chest-btn:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+  .chest-btn svg{display:block;width:100%;height:auto;overflow:visible}
+  @keyframes chestFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .chest-stage.is-shaking .chest-btn{animation:chestShake .62s ease-in-out}
+  @keyframes chestShake{0%,100%{transform:translateX(0) rotate(0deg)}
+    15%{transform:translateX(-7px) rotate(-2.4deg)}30%{transform:translateX(7px) rotate(2.4deg)}
+    45%{transform:translateX(-6px) rotate(-2deg)}60%{transform:translateX(6px) rotate(2deg)}
+    75%{transform:translateX(-4px) rotate(-1.2deg)}90%{transform:translateX(3px) rotate(.8deg)}}
+  .chest-lid{transform-box:fill-box;transform-origin:2% 96%;
+    transition:transform .55s cubic-bezier(.2,.9,.3,1.25)}
+  .chest-stage.is-open .chest-lid{transform:rotate(-34deg) translate(-4px,-6px)}
+  .chest-light{opacity:0;transition:opacity .4s ease .12s}
+  .chest-stage.is-open .chest-light{opacity:1}
+  .chest-gem{animation:chestGemPulse 2.2s ease-in-out infinite}
+  @keyframes chestGemPulse{0%,100%{opacity:.75}50%{opacity:1}}
+  .chest-spark{position:absolute;z-index:2;left:50%;top:52%;color:var(--gold);font-size:19px;
+    line-height:1;opacity:0;pointer-events:none;text-shadow:0 0 12px rgba(255,211,77,.95)}
+  .chest-stage.is-open .chest-spark{animation:chestSpark 1.15s ease-out both;animation-delay:var(--d,0s)}
+  @keyframes chestSpark{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0deg)}
+    25%{opacity:1}
+    100%{opacity:0;transform:translate(calc(-50% + var(--x,0px)),calc(-50% + var(--y,-90px))) scale(1.25) rotate(140deg)}}
+  .chest-reveal{position:relative;z-index:1;min-height:104px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:5px;padding:8px 12px 14px;text-align:center}
+  .chest-reveal .cr-kicker{font-family:ui-monospace,Menlo,monospace;font-size:11px;
+    letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+  .chest-reveal .cr-name{font-family:"Orbitron","Rajdhani",sans-serif;font-weight:900;
+    font-size:clamp(24px,6.4vw,36px);line-height:1.15;text-transform:uppercase;
+    background:linear-gradient(92deg,#fde68a,#ffd34d 48%,#fff7d6);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 16px rgba(255,211,77,.55))}
+  .chest-reveal .cr-detail{color:var(--muted);font-size:15.5px;line-height:1.5;max-width:480px}
+  .chest-reveal.pop .cr-kicker,.chest-reveal.pop .cr-name,.chest-reveal.pop .cr-detail{
+    animation:chestRevealPop .55s cubic-bezier(.2,.9,.3,1.3) both}
+  .chest-reveal.pop .cr-name{animation-delay:.07s}
+  .chest-reveal.pop .cr-detail{animation-delay:.15s}
+  @keyframes chestRevealPop{from{opacity:0;transform:translateY(14px) scale(.88)}
+    to{opacity:1;transform:translateY(0) scale(1)}}
+  .chest-open-btn{display:block;width:min(440px,100%);margin:16px auto 0;min-height:56px;
+    font-size:15px;border-color:var(--gold);color:#1a1206;font-weight:700;
+    background:linear-gradient(92deg,#f59e0b,#ffd34d 52%,#fbbf24);
+    box-shadow:0 0 24px rgba(255,211,77,.45)}
+  .chest-open-btn:hover,.chest-open-btn:active{color:#1a1206;background:linear-gradient(92deg,#ffd34d,#fff0b3 52%,#ffd34d);
+    box-shadow:0 0 34px rgba(255,211,77,.75)}
+  .chest-open-btn:disabled{background:rgba(255,211,77,.12);color:var(--muted);box-shadow:none}
+  .chest-hint{text-align:center;color:var(--muted);font-size:14.5px;line-height:1.55;margin-top:11px}
+  .chest-next{text-align:center;margin-top:12px;font-family:ui-monospace,Menlo,monospace;
+    font-size:12.5px;letter-spacing:.06em;color:var(--cyan-dim);line-height:1.6}
+  .chest-next b{color:var(--gold)}
+  .chest-unlock{border:1px solid var(--gold);background:linear-gradient(92deg,rgba(120,83,9,.5),rgba(255,211,77,.16));
+    box-shadow:0 0 22px rgba(255,211,77,.35);padding:14px;margin-bottom:14px;text-align:center;
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+  .chest-unlock .cu-kicker{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;
+    letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+  .chest-unlock .cu-name{font-family:"Orbitron","Rajdhani",sans-serif;font-weight:800;
+    font-size:19px;text-transform:uppercase;margin-top:5px;color:#fff3c4}
+  .chest-unlock .cu-detail{color:var(--text);font-size:14.5px;line-height:1.5;margin-top:4px}
+  .chest-unlock .btn{margin-top:11px}
+  .chest-pool{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}
+  @media(max-width:560px){.chest-pool{grid-template-columns:1fr}}
+  .pool-item{border:1px solid var(--line);background:rgba(5,10,14,.7);padding:11px 13px;
+    display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .pool-item .pname{font-weight:700;font-size:15.5px;line-height:1.3}
+  .pool-item.locked{opacity:.48;filter:grayscale(.85)}
+  .pool-item.locked .pname{color:var(--muted)}
+  .pool-item .tag{flex:0 0 auto}
+  @media (prefers-reduced-motion:reduce){
+    .chest-btn,.chest-stage.is-shaking .chest-btn,.chest-stage.is-open .chest-rays,
+    .chest-gem,.chest-stage.is-open .chest-spark,
+    .chest-reveal.pop .cr-kicker,.chest-reveal.pop .cr-name,.chest-reveal.pop .cr-detail{animation:none}
+    .chest-lid,.chest-rays,.chest-light{transition:none}
+    .chest-stage.is-open .chest-spark{opacity:0}}
   form .field{margin-bottom:12px}
   form label{display:block;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.2em;
     text-transform:uppercase;color:var(--cyan-dim);margin-bottom:6px}
@@ -630,7 +720,7 @@
       <div class="mini">
         <div class="kicker" style="color:var(--gold)">Coins</div>
         <div class="bigstat" style="color:var(--gold)" id="coinsNum">180</div>
-        <div class="sub" style="margin-top:2px">Spend them in the Marketplace.</div>
+        <div class="sub" style="margin-top:2px">50 coins opens the Surprise Chest.</div>
       </div>
       <div class="mini" data-views="full">
         <div class="kicker">Quests Cleared</div>
@@ -962,17 +1052,93 @@ When you are done, give me: what you built, how to test each tool in under a min
     <div class="sub" id="companionMsg">Your companion is counting on you, gently. Clearing a daily quest grows the bond and the streak, and a missed day never takes anything away.</div>
   </section>
 
-  <!-- MARKETPLACE -->
-  <section class="panel" aria-label="Marketplace" data-views="marketplace">
+  <!-- SURPRISE CHEST (view name stays "marketplace" for existing embeds) -->
+  <section class="panel" aria-label="Surprise Chest" data-views="marketplace">
     <div class="banner gold"><div class="banner-row"><div>
-        <div class="bk">Reward Exchange</div>
-        <h2>Marketplace</h2>
+        <div class="bk">Random Reward</div>
+        <h2>Surprise Chest</h2>
       </div>
-      <span class="tag gold"><span id="marketCoins">330</span> coins</span>
+      <span class="tag gold"><span id="chestCoins">330</span> coins</span>
     </div></div>
-    <div class="sub" style="margin-bottom:14px">Coins only count when you spend them on something real.</div>
-    <div id="marketList"></div>
-    <div id="claimLog"></div>
+    <div class="sub" style="margin-bottom:14px">No choosing, no spending up. 50 coins, one tap, and the chest decides. Every outcome is a gain, and bigger rewards join the pool as you level.</div>
+    <div id="chestUnlockNotice"></div>
+    <div class="chest-stage" id="chestStage">
+      <div class="chest-rays" aria-hidden="true"></div>
+      <span class="chest-spark" aria-hidden="true" style="--x:-118px;--y:-96px;--d:0s">✦</span>
+      <span class="chest-spark" aria-hidden="true" style="--x:-72px;--y:-132px;--d:.08s">✦</span>
+      <span class="chest-spark" aria-hidden="true" style="--x:-24px;--y:-148px;--d:.04s">✦</span>
+      <span class="chest-spark" aria-hidden="true" style="--x:30px;--y:-142px;--d:.12s">✦</span>
+      <span class="chest-spark" aria-hidden="true" style="--x:82px;--y:-124px;--d:.02s">✦</span>
+      <span class="chest-spark" aria-hidden="true" style="--x:124px;--y:-84px;--d:.1s">✦</span>
+      <span class="chest-spark" aria-hidden="true" style="--x:-138px;--y:-34px;--d:.14s">✦</span>
+      <span class="chest-spark" aria-hidden="true" style="--x:140px;--y:-28px;--d:.06s">✦</span>
+      <button type="button" class="chest-btn" id="chestBtn" aria-label="Open the Surprise Chest for 50 coins">
+        <svg viewBox="0 0 320 244" role="img" aria-label="A glowing violet and gold treasure chest">
+          <defs>
+            <linearGradient id="chestLidGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4c1d95"/><stop offset=".55" stop-color="#2a1454"/>
+              <stop offset="1" stop-color="#170b33"/>
+            </linearGradient>
+            <linearGradient id="chestBodyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2a1454"/><stop offset="1" stop-color="#0d0620"/>
+            </linearGradient>
+            <linearGradient id="chestGoldGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#ffd34d"/>
+              <stop offset="1" stop-color="#b8860b"/>
+            </linearGradient>
+            <radialGradient id="chestLightGrad" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#fffbe8"/><stop offset=".45" stop-color="#ffd34d"/>
+              <stop offset="1" stop-color="rgba(255,211,77,0)"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="160" cy="222" rx="112" ry="13" fill="rgba(124,58,237,.35)"/>
+          <!-- light spilling out once the lid lifts -->
+          <g class="chest-light" aria-hidden="true">
+            <polygon points="76,116 244,116 292,26 28,26" fill="url(#chestLightGrad)" opacity=".55"/>
+            <ellipse cx="160" cy="114" rx="88" ry="17" fill="url(#chestLightGrad)"/>
+            <circle cx="118" cy="96" r="5" fill="#ffe9a3"/>
+            <circle cx="160" cy="82" r="7" fill="#fff3c4"/>
+            <circle cx="202" cy="96" r="5" fill="#ffe9a3"/>
+          </g>
+          <!-- body -->
+          <g>
+            <rect x="58" y="114" width="204" height="94" fill="url(#chestBodyGrad)"
+              stroke="url(#chestGoldGrad)" stroke-width="4"/>
+            <rect x="58" y="114" width="204" height="14" fill="rgba(255,211,77,.16)"/>
+            <rect x="92" y="114" width="17" height="94" fill="url(#chestGoldGrad)" opacity=".92"/>
+            <rect x="211" y="114" width="17" height="94" fill="url(#chestGoldGrad)" opacity=".92"/>
+            <rect x="126" y="138" width="68" height="52" fill="none"
+              stroke="rgba(177,140,255,.55)" stroke-width="2"/>
+            <polygon points="160,148 176,164 160,180 144,164" fill="rgba(89,230,245,.28)"
+              stroke="#59e6f5" stroke-width="2"/>
+            <rect x="70" y="208" width="26" height="12" fill="url(#chestGoldGrad)"/>
+            <rect x="224" y="208" width="26" height="12" fill="url(#chestGoldGrad)"/>
+          </g>
+          <!-- lid, hinged at the back-left so it swings open -->
+          <g class="chest-lid">
+            <path d="M58,116 L58,84 Q58,36 160,36 Q262,36 262,84 L262,116 Z"
+              fill="url(#chestLidGrad)" stroke="url(#chestGoldGrad)" stroke-width="4"/>
+            <path d="M92,116 L92,72 Q92,48 109,40 L109,116 Z" fill="url(#chestGoldGrad)" opacity=".92"/>
+            <path d="M211,116 L211,40 Q228,48 228,72 L228,116 Z" fill="url(#chestGoldGrad)" opacity=".92"/>
+            <path d="M58,96 Q160,74 262,96" fill="none" stroke="rgba(177,140,255,.6)" stroke-width="2"/>
+            <rect x="140" y="104" width="40" height="34" rx="5" fill="url(#chestGoldGrad)"
+              stroke="#8a6a10" stroke-width="2"/>
+            <circle class="chest-gem" cx="160" cy="117" r="7" fill="#59e6f5"
+              stroke="#e0fbff" stroke-width="2"/>
+            <rect x="156.5" y="122" width="7" height="10" rx="3" fill="#4a3205"/>
+          </g>
+        </svg>
+      </button>
+      <div class="chest-reveal" id="chestReveal" aria-live="polite">
+        <div class="cr-kicker">The chest is waiting</div>
+        <div class="cr-detail">Tap the chest and see what the System gives you.</div>
+      </div>
+    </div>
+    <button type="button" class="btn chest-open-btn" id="openChestBtn">Open Chest · 50 coins</button>
+    <div class="chest-hint" id="chestHint"></div>
+    <div class="chest-next" id="chestNextUnlock"></div>
+    <div id="chestPool"></div>
+    <div id="chestHistory"></div>
   </section>
 
   <!-- ADD QUEST -->
@@ -1010,7 +1176,8 @@ When you are done, give me: what you built, how to test each tool in under a min
     <ul class="rules">
       <li>All gain, no penalties for missed quests.</li>
       <li>Rest and breaks restore HP.</li>
-      <li>Level up every 100 XP. XP and coins are always equal.</li>
+      <li>Level up every 100 XP. Quests bank XP and coins one for one.</li>
+      <li>The Surprise Chest costs 50 coins. Every outcome is a gain, and bigger rewards unlock as you level.</li>
       <li>The streak only grows. It never resets.</li>
       <li>Only three gates for now: group practice, body, meditation.</li>
     </ul>
@@ -1094,10 +1261,30 @@ function seedQuests(){return [
   q("b2","Answer Derek about MSCP timing","Boss Fight","Practice",50,true,"Boss attack: the deferral decision. Counter: Fall 2027, answered plainly. The gate held."),
   q("b3","Ship Fraid Not to the app stores","Boss Fight","Practice",150,false,"Boss attack: the launch gauntlet (clearance, build, beta, review). Counter: the 8-step chain. Clears when Fraid Not is live on Apple and Google.")
 ];}
-var MARKET = [
-  {id:"mk1",name:"Acai bowl run",cost:30},
-  {id:"mk2",name:"Fresh fruit haul",cost:20},
-  {id:"mk3",name:"Spend up to $10 in Astro Arena",cost:75}
+/* Surprise Chest pool. Opening costs CHEST_COST coins and draws one
+   reward at random, weighted; bigger rewards unlock at level
+   milestones and join the pool from then on. Every outcome is a
+   gain: the chest never takes XP and never rolls a penalty. */
+var CHEST_COST=50;
+var CHEST_POOL=[
+  {id:"fruit",name:"Fresh fruit haul",weight:22,unlock:1,kind:"real",
+   detail:"A fresh fruit haul is yours. Enjoy it fully, Healer."},
+  {id:"acai",name:"Acai bowl run",weight:20,unlock:1,kind:"real",
+   detail:"An acai bowl run is yours, peanut butter on top."},
+  {id:"xp25",name:"+25 XP bonus",weight:20,unlock:1,kind:"xp",
+   detail:"+25 XP and +25 coins banked on the spot."},
+  {id:"coins30",name:"+30 coins back",weight:18,unlock:1,kind:"coins",
+   detail:"+30 coins back in your pouch."},
+  {id:"heart",name:"Companion heart",weight:10,unlock:1,kind:"heart",
+   detail:"Companion bond +10. Your companion felt that."},
+  {id:"astro",name:"Spend up to $10 in Astro Arena",weight:10,unlock:5,kind:"real",rare:"Rare reward",
+   detail:"Up to $10 in Astro Arena is yours. Spend it like loot."},
+  {id:"amazon10",name:"Amazon item up to $10",weight:8,unlock:5,kind:"real",rare:"Rare reward",
+   detail:"An Amazon item up to $10 is yours. Pick something that makes you smile."},
+  {id:"amazon15",name:"Amazon item up to $15",weight:6,unlock:7,kind:"real",rare:"Rare reward",
+   detail:"An Amazon item up to $15 is yours. Pick something that makes you smile."},
+  {id:"amazon25",name:"Amazon item up to $25",weight:4,unlock:10,kind:"real",rare:"Epic reward",
+   detail:"An Amazon item up to $25 is yours. The chest saved this one for you."}
 ];
 function seedState(){
   var history={};
@@ -1121,7 +1308,7 @@ function seedState(){
   bodyXp:65, practiceXp:85, spiritXp:0,
   hp:80, mood:70, focus:60,
   bond:50, activeDates:[todayKey()],
-  quests:quests, claims:[], log:[], history:history,
+  quests:quests, claims:[], chestHistory:[], chestUnlocksSeen:[], log:[], history:history,
   lastDaily:todayKey(), lastWeek:weekKey(),
   timer:{minutes:25, remaining:25*60, running:false, endAt:null, started:false}
   };
@@ -1343,8 +1530,7 @@ function pruneEveningOffReward(st){
 }
 if(pruneEveningOffReward(state)) save();
 /* Dec 13, 2026: mk3 renamed from "New game or book" to
-   "Spend up to $10 in Astro Arena" (same 75-coin cost). The reward
-   list itself is the MARKET seed above; this updates any saved
+   "Spend up to $10 in Astro Arena". This updates any saved
    claim/log mention so an existing state shows only the new name. */
 function renameAstroArenaReward(st){
   var changed=false;
@@ -1390,6 +1576,17 @@ function pruneWeekendGetawayReward(st){
   return changed;
 }
 if(pruneWeekendGetawayReward(state)) save();
+/* Dec 13, 2026: the Marketplace became the Surprise Chest. Coins, XP,
+   level, and past claims carry over untouched; the chest only adds
+   its own history and unlock-notice tracking to the saved state. */
+function ensureChestState(st){
+  var changed=false;
+  if(!Array.isArray(st.chestHistory)){st.chestHistory=[];changed=true;}
+  if(!Array.isArray(st.chestUnlocksSeen)){st.chestUnlocksSeen=[];changed=true;}
+  if(!Array.isArray(st.claims)){st.claims=[];changed=true;}
+  return changed;
+}
+if(ensureChestState(state)) save();
 function historyEntry(key){
   if(!state.history[key]) state.history[key]={xp:0,focus:0,body:0,practice:0,spirit:0,exercise:0};
   return state.history[key];
@@ -1684,7 +1881,7 @@ function renderStatus(){
   $("xpToNext").textContent=(100-xpInLevel())+" XP to Level "+(level()+1);
   $("lifetimeXp").textContent=state.lifetimeXp;
   $("coinsNum").textContent=state.coins;
-  $("marketCoins").textContent=state.coins;
+  $("chestCoins").textContent=state.coins;
   $("clearedNum").textContent=state.cleared;
   var bLvl=5+Math.floor(state.bodyXp/100), pLvl=3+Math.floor(state.practiceXp/100);
   $("bodyLevel").textContent="Lv. "+bLvl;
@@ -1712,21 +1909,74 @@ function renderStatus(){
   $("bondLabel").textContent="★ "+(state.bond>=90?"Unbreakable Bond":state.bond>=70?"Deep Bond":state.bond>=40?"Growing Bond":state.bond>=15?"New Bond":"Bond Forming")+" ★";
   $("streakNum").textContent=state.activeDates.length;
 }
-function renderMarket(){
-  $("marketList").innerHTML=MARKET.map(function(m){
-    var afford=state.coins>=m.cost;
-    return '<div class="market-item"><div><div class="mname">'+esc(m.name)+'</div>'+
-      '<div class="reward">'+m.cost+' coins</div></div>'+
-      '<button type="button" class="btn gold" data-claim="'+m.id+'" '+(afford?"":"disabled")+'>'+
-      (afford?"Claim":"Need "+(m.cost-state.coins)+" more")+'</button></div>';
-  }).join("");
-  Array.prototype.forEach.call($("marketList").querySelectorAll("[data-claim]"),function(b){
-    b.addEventListener("click",function(){claim(b.getAttribute("data-claim"));});
+var chestOpening=false;
+function chestUnlocked(r){return level()>=r.unlock;}
+function renderChest(){
+  ensureChestState(state);
+  var afford=state.coins>=CHEST_COST;
+  $("chestBtn").disabled=!afford||chestOpening;
+  var openBtn=$("openChestBtn");
+  openBtn.disabled=!afford||chestOpening;
+  openBtn.textContent=chestOpening?"Opening the chest…":
+    afford?(state.chestHistory.length?"Open Again · "+CHEST_COST+" coins":"Open Chest · "+CHEST_COST+" coins"):
+    "Need "+(CHEST_COST-state.coins)+" more coins";
+  $("chestHint").textContent=afford?
+    "You have "+state.coins+" coins. Tap the chest or the button. The reward is a surprise, and every outcome is a gain.":
+    "You have "+state.coins+" coins. You need "+(CHEST_COST-state.coins)+" more coins to open the chest. Clear a quest to earn them.";
+  /* Next milestone unlock, with progress toward that level. */
+  var locked=CHEST_POOL.filter(function(r){return !chestUnlocked(r);});
+  if(!locked.length){
+    $("chestNextUnlock").innerHTML="Every reward is unlocked and in the chest.";
+  }else{
+    var nextLevel=Math.min.apply(null,locked.map(function(r){return r.unlock;}));
+    var names=locked.filter(function(r){return r.unlock===nextLevel;})
+      .map(function(r){return esc(r.name);}).join(" + ");
+    var xpNeeded=(nextLevel-1)*100, xpToGo=Math.max(0,xpNeeded-state.lifetimeXp);
+    var pct=xpNeeded?Math.min(100,Math.round(state.lifetimeXp/xpNeeded*100)):100;
+    $("chestNextUnlock").innerHTML="Next unlock at <b>Level "+nextLevel+"</b>: "+names+
+      " · "+xpToGo+" XP to go"+
+      '<div class="bar gold" style="max-width:440px;margin:8px auto 0" role="progressbar" '+
+      'aria-label="Progress to Level '+nextLevel+'" aria-valuemin="0" aria-valuemax="100" '+
+      'aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>';
+  }
+  /* Unlock notice: shown once per milestone reward, until acknowledged. */
+  var unseen=CHEST_POOL.filter(function(r){
+    return r.unlock>1&&chestUnlocked(r)&&state.chestUnlocksSeen.indexOf(r.id)===-1;
   });
-  if(state.claims.length){
-    $("claimLog").innerHTML='<div class="group-title"><h3>Claimed Rewards</h3></div><div class="log">'+
-      state.claims.slice(0,8).map(function(c){return "<b>"+esc(c.date)+"</b> · "+esc(c.name)+" ("+c.cost+" coins)";}).join("<br>")+"</div>";
-  }else $("claimLog").innerHTML="";
+  if(unseen.length){
+    $("chestUnlockNotice").innerHTML='<div class="chest-unlock">'+
+      '<div class="cu-kicker">'+(unseen.length>1?"New rewards unlocked":"New reward unlocked")+'</div>'+
+      '<div class="cu-name">'+unseen.map(function(r){return esc(r.name);}).join(" + ")+'</div>'+
+      '<div class="cu-detail">Level '+level()+' reached. '+
+      (unseen.length>1?"These rewards are":"This reward is")+
+      ' now in the Surprise Chest pool.</div>'+
+      '<button type="button" class="btn gold small" id="chestUnlockAck">Got it</button></div>';
+    $("chestUnlockAck").addEventListener("click",function(){
+      unseen.forEach(function(r){
+        if(state.chestUnlocksSeen.indexOf(r.id)===-1) state.chestUnlocksSeen.push(r.id);
+      });
+      save(); renderChest();
+    });
+  }else $("chestUnlockNotice").innerHTML="";
+  /* The pool: unlocked rewards in play, locked ones greyed with their level. */
+  $("chestPool").innerHTML='<div class="group-title"><h3>In the Chest</h3>'+
+    '<span class="mono" style="color:var(--muted)">'+
+    CHEST_POOL.filter(chestUnlocked).length+" / "+CHEST_POOL.length+" unlocked</span></div>"+
+    '<div class="chest-pool">'+CHEST_POOL.map(function(r){
+      var open=chestUnlocked(r);
+      return '<div class="pool-item'+(open?"":" locked")+'"><div class="pname">'+esc(r.name)+'</div>'+
+        (open?'<span class="tag gold">In the chest</span>':
+              '<span class="tag">Unlocks Lv '+r.unlock+'</span>')+'</div>';
+    }).join("")+"</div>";
+  if(state.chestHistory.length){
+    $("chestHistory").innerHTML='<div class="group-title"><h3>Chest History</h3></div><div class="log">'+
+      state.chestHistory.slice(0,8).map(function(c){
+        return "<b>"+esc(c.date)+"</b> · "+esc(c.name)+" ("+c.cost+" coins)";
+      }).join("<br>")+"</div>";
+  }else{
+    $("chestHistory").innerHTML='<div class="group-title"><h3>Chest History</h3></div>'+
+      '<div class="sub" style="margin:0">No chest opened yet. The first surprise is waiting.</div>';
+  }
 }
 function renderLog(){
   $("activityLog").innerHTML=state.log.length?
@@ -2182,7 +2432,7 @@ function renderJourney(){
   });
 }
 
-function renderAll(){renderStatus();renderGraphs();renderRadar();renderHeatmap();renderJourney();renderFilters();renderQuests();renderGroupPractice();renderMarket();renderLog();renderTimer();}
+function renderAll(){renderStatus();renderGraphs();renderRadar();renderHeatmap();renderJourney();renderFilters();renderQuests();renderGroupPractice();renderChest();renderLog();renderTimer();}
 
 /* ---------- Quest actions ---------- */
 /* Quest-clear celebration: a burst of violet/cyan/gold sparks from the
@@ -2246,15 +2496,63 @@ function undoQuest(id){
   logEvent("Reopened \""+x.title+"\"");
   save(); renderAll(); toast("Quest reopened. No penalty, just a correction.");
 }
-function claim(id){
-  var m=MARKET.filter(function(x){return x.id===id;})[0];
-  if(!m||state.coins<m.cost) return;
-  state.coins-=m.cost;
-  state.claims.unshift({name:m.name,cost:m.cost,date:todayKey()});
-  logEvent("Claimed \""+m.name+"\" for "+m.cost+" coins");
-  save(); renderAll();
-  notice("Reward Claimed","<b style='color:var(--gold)'>"+esc(m.name)+"</b> is yours, Healer.<br>"+m.cost+" coins exchanged. Enjoy it fully, that is the quest.");
+/* ---------- Surprise Chest ---------- */
+function drawChestReward(){
+  var pool=CHEST_POOL.filter(chestUnlocked);
+  var total=pool.reduce(function(sum,r){return sum+r.weight;},0);
+  var roll=Math.random()*total;
+  for(var i=0;i<pool.length;i++){
+    roll-=pool[i].weight;
+    if(roll<0) return pool[i];
+  }
+  return pool[pool.length-1];
 }
+function openChest(){
+  if(chestOpening||state.coins<CHEST_COST) return;
+  ensureChestState(state);
+  chestOpening=true;
+  var stage=$("chestStage"), reveal=$("chestReveal");
+  stage.classList.remove("is-open");
+  reveal.classList.remove("pop");
+  reveal.innerHTML='<div class="cr-kicker">The chest is stirring…</div>'+
+    '<div class="cr-detail">Something inside is glowing.</div>';
+  renderChest();
+  /* Force a reflow so the shake animation restarts on every tap. */
+  stage.classList.remove("is-shaking"); void stage.offsetWidth;
+  stage.classList.add("is-shaking");
+  if(navigator.vibrate) navigator.vibrate([40,50,40]);
+  setTimeout(function(){
+    stage.classList.remove("is-shaking");
+    if(state.coins<CHEST_COST){chestOpening=false;renderChest();return;}
+    /* Coins are deducted only now, as the lid actually opens. */
+    state.coins-=CHEST_COST;
+    var reward=drawChestReward(), newLevel=0, detail=reward.detail;
+    if(reward.kind==="xp") newLevel=bankXp(25);
+    else if(reward.kind==="coins") state.coins+=30;
+    else if(reward.kind==="heart") state.bond=Math.min(100,(state.bond||0)+10);
+    if(newLevel) detail+=" Level "+newLevel+" reached, Healer.";
+    state.chestHistory.unshift({name:reward.name,cost:CHEST_COST,date:todayKey()});
+    state.chestHistory=state.chestHistory.slice(0,40);
+    logEvent("Opened the Surprise Chest: "+reward.name+" ("+CHEST_COST+" coins)");
+    save();
+    stage.classList.add("is-open");
+    reveal.innerHTML='<div class="cr-kicker">'+esc(reward.rare||"The chest gives you")+'</div>'+
+      '<div class="cr-name">'+esc(reward.name)+'</div>'+
+      '<div class="cr-detail">'+esc(detail)+'</div>';
+    reveal.classList.remove("pop"); void reveal.offsetWidth;
+    reveal.classList.add("pop");
+    var rect=$("chestBtn").getBoundingClientRect();
+    burst(rect.left+rect.width/2,rect.top+rect.height*0.42);
+    if(newLevel){
+      setTimeout(function(){burst(window.innerWidth/2,window.innerHeight*0.38);},220);
+    }
+    if(navigator.vibrate) navigator.vibrate([70,50,140]);
+    chestOpening=false;
+    renderAll();
+  },REDUCED?60:680);
+}
+$("chestBtn").addEventListener("click",openChest);
+$("openChestBtn").addEventListener("click",openChest);
 
 /* ---------- Energy ---------- */
 [["hpRange","hp","hpVal"],["moodRange","mood","moodVal"],["focusRange","focus","focusVal"]].forEach(function(cfg){
@@ -2453,7 +2751,7 @@ function buildSystemAccordion(){
       gpPanel=section("Group practice goals"),
       timerPanel=section("Focus timer"),
       companionPanel=section("Companion bond"),
-      marketPanel=section("Marketplace"),
+      chestPanel=section("Surprise Chest"),
       addPanel=section("Add a quest"),
       rulesPanel=section("House rules and activity");
   if(!statusPanel||!questPanel||!fraidPanel) return;
@@ -2505,8 +2803,8 @@ function buildSystemAccordion(){
      cls:"timer-wrap",nodes:kids(timerPanel)},
     {id:"companion",title:"Companion",kicker:"// Companion Bond",accent:"green",
      nodes:kids(companionPanel)},
-    {id:"marketplace",title:"Marketplace",kicker:"// Reward Exchange",accent:"gold",
-     meta:takeTag(marketPanel),nodes:kids(marketPanel)},
+    {id:"chest",title:"Surprise Chest",kicker:"// Random Reward",accent:"gold",
+     meta:takeTag(chestPanel),nodes:kids(chestPanel)},
     {id:"rules",title:"House Rules",kicker:"// System Directives",
      nodes:kids(rulesPanel)}
   ];
@@ -2567,7 +2865,7 @@ function buildSystemAccordion(){
   var sysbar=wrap.querySelector(".sysbar");
   wrap.insertBefore(container,sysbar?sysbar.nextSibling:wrap.firstChild);
   [statusPanel,graphsPanel,radarPanel,heatPanel,journeyPanel,questPanel,
-   fraidPanel,gpPanel,timerPanel,companionPanel,marketPanel,addPanel,
+   fraidPanel,gpPanel,timerPanel,companionPanel,chestPanel,addPanel,
    rulesPanel].forEach(function(p){if(p&&p.parentNode)p.parentNode.removeChild(p);});
 }
 
@@ -2582,6 +2880,11 @@ $("resetBtn").addEventListener("click",function(){
   }
   clearTimeout(resetTimer); resetArmed=false; this.textContent="Reset System State";
   stopTick(); state=seedState(); activeFilter="All"; save();
+  chestOpening=false;
+  $("chestStage").classList.remove("is-open","is-shaking");
+  $("chestReveal").classList.remove("pop");
+  $("chestReveal").innerHTML='<div class="cr-kicker">The chest is waiting</div>'+
+    '<div class="cr-detail">Tap the chest and see what the System gives you.</div>';
   renderDurations(); renderAll();
   toast("System reset to Level 4, 30/100 XP, 330 coins.");
 });
@@ -2600,6 +2903,7 @@ function applyExternal(raw){
   if(bankDec12Clears()) save();
   if(bankDec12DailyClears()) save();
   if(pruneQuests(state)) save();
+  if(ensureChestState(state)) save();
   if(state.timer.running&&state.timer.endAt){
     state.timer.remaining=Math.max(0,(state.timer.endAt-Date.now())/1000);
     if(state.timer.remaining<=0) setTimeout(finishTimer,300);
