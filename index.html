@@ -2139,6 +2139,37 @@ function recordFocus(minutes){
   if(changed) save();
 })();
 
+/* Dec 14, 2026 meditation clear, reported that day: she meditated
+   after each session, so the daily meditation quest (d8, +10 XP/coins,
+   Spirit) is banked exactly once. Runs after the daily refresh above
+   so a state last opened on an earlier day refreshes first and today's
+   clear is not reset. Idempotent: the flag means it never banks twice
+   (and a later Undo is respected), and a quest already tapped Complete
+   on Dec 14 is never banked again. If the System is first opened after
+   Dec 14, the XP still banks to Dec 14 history, but the quest card is
+   left as the new day left it. */
+function bankDec14MeditationClear(){
+  if(state.dec14MeditationBanked) return false;
+  if(todayKey()<"2026-12-14") return false;
+  var x=null;
+  state.quests.forEach(function(q){if(q.id==="d8") x=q;});
+  var alreadyCleared=(x&&x.done&&x.doneDate==="2026-12-14")||
+    (Array.isArray(state.log)&&state.log.some(function(l){
+      return l&&l.date==="2026-12-14"&&typeof l.msg==="string"&&
+        l.msg.indexOf("Cleared \"Peloton meditation\"")!==-1;
+    }));
+  state.dec14MeditationBanked=true;
+  if(!x||alreadyCleared) return true;
+  if(todayKey()==="2026-12-14"){x.done=true; x.doneDate="2026-12-14";}
+  state.cleared++;
+  state.lifetimeXp+=10; state.coins+=10;
+  state.spiritXp=(state.spiritXp||0)+10;
+  recordXp(10,"Spirit","2026-12-14");
+  logEvent("Banked Dec 14 meditation: meditated after each session (+10 XP, +10 coins)");
+  return true;
+}
+if(bankDec14MeditationClear()) save();
+
 function level(){return Math.floor(state.lifetimeXp/100)+1;}
 function xpInLevel(){return state.lifetimeXp%100;}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
