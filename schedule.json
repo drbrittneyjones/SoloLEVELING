@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-15T11:46:00-05:00",
+  "days": {
+    "2026-12-15": [
+      {"start": "08:30", "end": "09:30", "label": "Client session"},
+      {"start": "11:00", "end": "11:50", "label": "Break"},
+      {"start": "12:00", "end": "12:45", "label": "Client session"},
+      {"start": "13:00", "end": "14:00", "label": "Client session"},
+      {"start": "14:00", "end": "15:00", "label": "Client session"},
+      {"start": "15:00", "end": "15:45", "label": "Client session"},
+      {"start": "16:00", "end": "16:45", "label": "Client session"},
+      {"start": "17:00", "end": "18:00", "label": "Client session"},
+      {"start": "18:00", "end": "18:45", "label": "Client session"},
+      {"start": "19:30", "end": "20:30", "label": "Client session"},
+      {"start": "20:30", "end": "23:30", "label": "Workout"}
+    ],
+    "2026-12-16": []
+  }
+}
