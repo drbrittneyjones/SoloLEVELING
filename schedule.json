@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T17:24:47-05:00",
+  "updatedAt": "2026-12-15T18:24:54-05:00",
   "days": {
     "2026-12-15": [
       {
@@ -36,11 +36,6 @@
       {
         "start": "16:00",
         "end": "16:45",
-        "label": "Client session"
-      },
-      {
-        "start": "17:00",
-        "end": "18:00",
         "label": "Client session"
       },
       {
