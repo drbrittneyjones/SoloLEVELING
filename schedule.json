@@ -1,8 +1,20 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T20:55:32-05:00",
+  "updatedAt": "2026-12-20T00:55:10-05:00",
   "days": {
-    "2026-12-19": [
+    "2026-12-20": [
+      {
+        "start": "15:00",
+        "end": "15:15",
+        "label": "Consultation"
+      },
+      {
+        "start": "20:30",
+        "end": "23:30",
+        "label": "Workout"
+      }
+    ],
+    "2026-12-21": [
       {
         "start": "08:00",
         "end": "09:00",
@@ -25,7 +37,12 @@
       },
       {
         "start": "12:00",
-        "end": "12:45",
+        "end": "13:00",
+        "label": "Client session"
+      },
+      {
+        "start": "13:00",
+        "end": "14:00",
         "label": "Client session"
       },
       {
@@ -34,14 +51,24 @@
         "label": "Client session"
       },
       {
-        "start": "16:00",
-        "end": "16:30",
+        "start": "15:00",
+        "end": "16:00",
         "label": "Client session"
       },
       {
-        "start": "18:00",
-        "end": "18:15",
-        "label": "Consultation"
+        "start": "16:00",
+        "end": "17:00",
+        "label": "Client session"
+      },
+      {
+        "start": "17:00",
+        "end": "17:30",
+        "label": "Break"
+      },
+      {
+        "start": "17:30",
+        "end": "18:30",
+        "label": "Client session"
       },
       {
         "start": "18:30",
@@ -50,20 +77,8 @@
       },
       {
         "start": "19:30",
-        "end": "20:15",
+        "end": "20:30",
         "label": "Client session"
-      },
-      {
-        "start": "20:30",
-        "end": "23:00",
-        "label": "Workout"
-      }
-    ],
-    "2026-12-20": [
-      {
-        "start": "15:00",
-        "end": "15:15",
-        "label": "Consultation"
       },
       {
         "start": "20:30",
